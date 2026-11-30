@@ -103,7 +103,7 @@ public class BookingsController : ControllerBase
         var booking = await _context.Bookings.FindAsync(id, ct);
         if (booking == null) return NotFound();
 
-        var allowed = new[] { "pending", "confirmed", "canceled" };
+        var allowed = new[] { "Pending", "Confirmed", "Canceled" };
         if (!allowed.Contains(dto.Status.ToLower()))
             return BadRequest(new { message = $"Недопустимый статус. Допустимы: {string.Join(", ", allowed)}" });
 

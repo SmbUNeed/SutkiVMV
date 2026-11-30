@@ -1,11 +1,15 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json.Linq;
+using SkiaSharp;
 using SutkiVMV.Data;
 using SutkiVMV.Models;
 using SutkiVMV.ModelsDTO;
 using SutkiVMVCS.Services.Security;
+using SutkiVMVCS.Services.Shared;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace SutkiVMVCS.Controllers
 {
@@ -16,10 +20,12 @@ namespace SutkiVMVCS.Controllers
     {
         private readonly AppDbContext _ctx;
         private readonly string _appUploadPath;
+        private readonly FcmService _fcm;
 
-        public AdminController(AppDbContext ctx, UploadSettings uploadSettings) {
+        public AdminController(AppDbContext ctx, UploadSettings uploadSettings, FcmService fcm) {
             _ctx = ctx;
             _appUploadPath = uploadSettings.AppUploadPath;
+            _fcm = fcm;
         }
 
         [HttpGet("app/latest")]
@@ -74,6 +80,19 @@ namespace SutkiVMVCS.Controllers
             };
             _ctx.AppReleases.Add(release);
             await _ctx.SaveChangesAsync();
+
+            var tokens = _ctx.DeviceTokens.Select(t => t.Token).ToList();
+
+            foreach (var token in tokens)
+            {
+                bool isSuccess = await _fcm.SendAsync(token, "Доступна новая версия!", versionName);
+
+                if (!isSuccess)
+                {
+                    await _ctx.DeviceTokens.Where(d => d.Token == token).ExecuteDeleteAsync();
+                    await _ctx.SaveChangesAsync();
+                }
+            }
 
             return Ok("Приложение успешно загружено");
         }
