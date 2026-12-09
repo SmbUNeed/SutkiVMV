@@ -30,6 +30,15 @@ public class Apartment
     public ApartmentGallery? MainImage => ApartmentGallery?.FirstOrDefault(g => g.IsMain);
 }
 
+public class ApartmentReview {
+    public int Id { get; set; }
+    public string Text { get; set; } = null!;
+    public DateTime Date { get; set; }
+    public int ApartmentId { get; set; }
+    public int UserId { get; set; }
+    public Apartment Apartment { get; set; } = null!;
+    public User User { get; set; } = null!;
+}
 // Глобальное правило
 public class Rule
 {
