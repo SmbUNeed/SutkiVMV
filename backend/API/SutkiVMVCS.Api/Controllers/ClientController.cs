@@ -16,6 +16,14 @@ public class ClientsController : ControllerBase
     private readonly AppDbContext _context;
     public ClientsController(AppDbContext context) => _context = context;
 
+    [HttpPut("{id:int}/reset-password")]
+    public async Task<IActionResult> ResetPassword(int id) {
+        if (_context.Users.Find(id) is { } user) {
+            
+        }
+        return NotFound(new { message = "Клиент не найден" });
+    }
+
     // GET /api/clients
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ClientDto>>> GetAll()

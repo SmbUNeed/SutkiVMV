@@ -6,6 +6,7 @@ using SutkiVMV.Data;
 using SutkiVMV.Models;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Services.Shared;
+using SutkiVMVCS.Data;
 
 namespace SutkiVMV.Services;
 
@@ -33,7 +34,7 @@ public class ICalService
 
         var calendar = new Calendar();
 
-        foreach (var b in apt.Bookings.Where(b => b.Status != SutkiVMVCS.Data.BookingStatus.Canceled))
+        foreach (var b in apt.Bookings.Where(b => b.Status == BookingStatus.Confirmed))
         {
             calendar.Events.Add(new CalendarEvent
             {
@@ -61,21 +62,23 @@ public class ICalService
         var changedBookings = new List<string>();
 
         var local = await _context.Bookings
-            .Where(b => b.ApartmentId == extCal.ApartmentId && b.Status != SutkiVMVCS.Data.BookingStatus.Canceled)
+            .Where(b => b.ApartmentId == extCal.ApartmentId && b.Status == BookingStatus.Confirmed)
             .Select(b => new { b.StartDate, b.EndDate })
             .ToListAsync();
         var keepUids = new HashSet<string>();
 
         foreach (var ev in calendar.Events)
         {
+            if (string.IsNullOrWhiteSpace(ev.Uid) || ev.Uid.EndsWith("@sutkivmv.ru", StringComparison.OrdinalIgnoreCase))
+                continue;
             if (ev.DtStart == null || ev.DtEnd == null) continue;
 
             var uid = ev.Uid ?? $"{extCal.Name}-{ev.DtStart}-{ev.DtEnd}";
             var newStart = ev.DtStart.AsUtc;
             var newEnd = ev.DtEnd.AsUtc;
 
-            if (local.Any(b => b.StartDate.Date == newStart.Date && b.EndDate.Date == newEnd.Date)) continue;
             keepUids.Add(uid);
+            if (local.Any(b => b.StartDate.Date == newStart.Date && b.EndDate.Date == newEnd.Date)) continue;
 
             var existing = await _context.ExternalBookings
                 .FirstOrDefaultAsync(e => e.ExternalId == uid);
