@@ -96,7 +96,7 @@ public class PhotoService
         _context.ApartmentGallery.Remove(photo);
         await _context.SaveChangesAsync(ct);
 
-        TryDeleteFile(oldPath);
+        FileStorageHelper.TryDeleteByUrlPrefix(oldPath, _uploadRoot, "/uploads/");
         return ServiceResult<object>.Ok(new { }, 204);
     }
 
@@ -115,18 +115,5 @@ public class PhotoService
         await _context.SaveChangesAsync(ct);
 
         return ServiceResult<object>.Ok(new { }, 204);
-    }
-
-    private void TryDeleteFile(string? imagePath)
-    {
-        const string prefix = "/uploads/";
-        if (string.IsNullOrEmpty(imagePath) || !imagePath.StartsWith(prefix, StringComparison.Ordinal))
-            return;
-
-        var root = Path.GetFullPath(_uploadRoot) + Path.DirectorySeparatorChar;
-        var diskPath = Path.GetFullPath(Path.Combine(_uploadRoot, imagePath[prefix.Length..]));
-
-        if (diskPath.StartsWith(root, StringComparison.Ordinal) && File.Exists(diskPath))
-            File.Delete(diskPath);
     }
 }

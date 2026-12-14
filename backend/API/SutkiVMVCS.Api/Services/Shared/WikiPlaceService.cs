@@ -138,7 +138,7 @@ public class WikiPlaceService
         _context.WikiPlaces.Remove(place);
         await _context.SaveChangesAsync(ct);
 
-        TryDeleteFile(oldPath);
+        FileStorageHelper.TryDeleteByUrlPrefix(oldPath, _uploadRoot, "/wiki_places/");
         return ServiceResult<object>.Ok(new { }, 204);
     }
 
@@ -156,7 +156,7 @@ public class WikiPlaceService
             return ServiceResult<object>.Fail("Недопустимый формат файла", 400);
 
         if (!string.IsNullOrEmpty(place.PhotoPath))
-            TryDeleteFile(place.PhotoPath);
+            FileStorageHelper.TryDeleteByUrlPrefix(oldPath, _uploadRoot, "/wiki_places/");
 
         var dir = Path.Combine(_uploadRoot, id.ToString());
         Directory.CreateDirectory(dir);
@@ -183,20 +183,7 @@ public class WikiPlaceService
         place.PhotoPath = "";
         await _context.SaveChangesAsync(ct);
 
-        TryDeleteFile(oldPath);
+        FileStorageHelper.TryDeleteByUrlPrefix(oldPath, _uploadRoot, "/wiki_places/");
         return ServiceResult<object>.Ok(new { }, 204);
-    }
-
-    private void TryDeleteFile(string? photoPath)
-    {
-        const string prefix = "/wiki_places/";
-        if (string.IsNullOrEmpty(photoPath) || !photoPath.StartsWith(prefix, StringComparison.Ordinal))
-            return;
-
-        var root = Path.GetFullPath(_uploadRoot) + Path.DirectorySeparatorChar;
-        var diskPath = Path.GetFullPath(Path.Combine(_uploadRoot, photoPath[prefix.Length..]));
-
-        if (diskPath.StartsWith(root, StringComparison.Ordinal) && File.Exists(diskPath))
-            File.Delete(diskPath);
     }
 }
