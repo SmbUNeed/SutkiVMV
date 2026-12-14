@@ -16,7 +16,7 @@ namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ApartmentsController : ControllerBase
+public class ApartmentsController : ApiControllerBase
 {
     private readonly AppDbContext _context;
     public ApartmentsController(AppDbContext context) => _context = context;

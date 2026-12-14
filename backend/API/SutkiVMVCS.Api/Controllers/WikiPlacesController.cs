@@ -12,7 +12,7 @@ namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/wiki-places")]
-public class WikiPlacesController : ControllerBase
+public class WikiPlacesController : ApiControllerBase
 {
     private readonly AppDbContext _context;
     private readonly string _uploadRoot;

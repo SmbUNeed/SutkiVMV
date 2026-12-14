@@ -10,7 +10,7 @@ namespace SutkiVMVCS.Controllers;
 [ApiController]
 [Route("api/apartments/{aptId:int}/photos")]
 [Authorize(Roles = "Admin")]
-public class PhotosController : ControllerBase
+public class PhotosController : ApiControllerBase
 {
     private readonly AppDbContext _context;
     private readonly string _uploadRoot; // абсолютный путь к data/uploads

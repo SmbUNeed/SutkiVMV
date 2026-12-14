@@ -11,7 +11,7 @@ namespace SutkiVMVCS.Controllers
     [ApiController]
     [Authorize(Roles = "Admin")]
     [Route("api/admin")]
-    public class AdminController : ControllerBase
+    public class AdminController : ApiControllerBase
     {
         private readonly AppDbContext _ctx;
         private readonly string _appUploadPath;

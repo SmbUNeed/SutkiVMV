@@ -10,7 +10,7 @@ namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/ical")]
-public class ICalController : ControllerBase
+public class ICalController : ApiControllerBase
 {
     private readonly AppDbContext _context;
     private readonly ICalService _icalService;

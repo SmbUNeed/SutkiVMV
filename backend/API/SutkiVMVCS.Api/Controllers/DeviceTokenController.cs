@@ -10,7 +10,7 @@ namespace SutkiVMVCS.Controllers
     [ApiController]
     [Route("api/device-tokens")]
     [Authorize(Roles = "Admin")]
-    public class DeviceTokenController : ControllerBase
+    public class DeviceTokenController : ApiControllerBase
     {
         private readonly AppDbContext _context;
 

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SutkiVMVCS.DTOs.Auth;
@@ -10,7 +9,7 @@ namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController : ControllerBase
+public class AuthController : ApiControllerBase
 {
     private readonly AuthService _authService;
     private readonly BookingService _bookingService;
@@ -22,7 +21,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register(RegisterDto dto, CancellationToken ct) =>
+    public async Task<IActionResult> Register([FromBody] RegisterDto dto, CancellationToken ct) =>
         FromResult(await _authService.RegisterAsync(dto, ct));
 
     [HttpGet("users-list")]
@@ -31,31 +30,31 @@ public class AuthController : ControllerBase
         Ok(await _authService.GetUsersListAsync(ct));
 
     [HttpPost("login")]
-    public async Task<ActionResult<AuthResponseDto>> Login(LoginDto dto, CancellationToken ct) =>
+    public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto dto, CancellationToken ct) =>
         FromActionResult(await _authService.LoginAsync(dto, ct));
 
     [HttpGet("me")]
     [Authorize]
     public async Task<ActionResult<UserDto>> GetMe(CancellationToken ct) =>
-        FromActionResult(await _authService.GetMeAsync(GetUserId(), ct));
+        TryGetUserId() is int userId ? FromActionResult(await _authService.GetMeAsync(userId, ct)) : Unauthorized();
 
     [HttpPut("me")]
     [Authorize]
-    public async Task<ActionResult<UserDto>> UpdateProfile(UpdateProfileDto dto, CancellationToken ct) =>
-        FromActionResult(await _authService.UpdateProfileAsync(GetUserId(), dto, ct));
+    public async Task<ActionResult<UserDto>> UpdateProfile([FromBody] UpdateProfileDto dto, CancellationToken ct) =>
+        TryGetUserId() is int userId ? FromActionResult(await _authService.UpdateProfileAsync(userId, dto, ct)) : Unauthorized();
 
     [HttpGet("my-bookings")]
     [Authorize]
     public async Task<ActionResult<IEnumerable<BookingDetailDto>>> GetMyBookings(CancellationToken ct) =>
-        Ok(await _bookingService.GetMyBookingsAsync(GetUserId(), ct));
+        TryGetUserId() is int userId ? Ok(await _bookingService.GetMyBookingsAsync(userId, ct)) : Unauthorized();
 
     [HttpPost("book")]
     [Authorize]
-    public async Task<IActionResult> Book(UserCreateBookingDto dto, BookingService bookingService, CancellationToken ct) =>
-        FromResult(await _bookingService.CreateUserBookingAsync(GetUserId(), dto, ct));
+    public async Task<IActionResult> CreateUserBooking([FromBody] UserCreateBookingDto dto, CancellationToken ct) =>
+        TryGetUserId() is int userId ? FromResult(await _bookingService.CreateForUserAsync(userId, dto, ct)) : Unauthorized();
 
     [HttpPost("confirm-email")]
-    public async Task<IActionResult> ConfirmEmail(ConfirmEmailDto dto, CancellationToken ct) =>
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailDto dto, CancellationToken ct) =>
         FromResult(await _authService.ConfirmEmailAsync(dto, ct));
 
     [HttpPost("change-password-email")]
@@ -65,21 +64,4 @@ public class AuthController : ControllerBase
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto, CancellationToken ct) =>
         FromResult(await _authService.ResetPasswordAsync(dto, ct));
-
-    // ──────────────────────────────────────────────────
-    // PRIVATE HELPERS
-    // ──────────────────────────────────────────────────
-
-    private int GetUserId() =>
-        int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-    private IActionResult FromResult<T>(ServiceResult<T> result) =>
-        result.IsSuccess
-            ? StatusCode(result.StatusCode, result.Value)
-            : StatusCode(result.StatusCode, new { message = result.Error });
-
-    private ActionResult<T> FromActionResult<T>(ServiceResult<T> result) =>
-        result.IsSuccess
-            ? StatusCode(result.StatusCode, result.Value)
-            : StatusCode(result.StatusCode, new { message = result.Error });
 }

@@ -11,7 +11,7 @@ namespace SutkiVMVCS.Controllers;
 [ApiController]
 [Route("api/clients")]
 [Authorize(Roles = "Admin")]
-public class ClientsController : ControllerBase
+public class ClientsController : ApiControllerBase
 {
     private readonly AppDbContext _context;
     public ClientsController(AppDbContext context) => _context = context;
