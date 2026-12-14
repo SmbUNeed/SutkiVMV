@@ -163,6 +163,7 @@ builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<ApartmentService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<AmenityService>();
+builder.Services.AddScoped<ClientService>();
 
 builder.Services.AddScoped<NotificationDispatchService>();
 
