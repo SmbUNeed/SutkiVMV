@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using SutkiVMV.Data;
 using SutkiVMVCS.Data;
+using SutkiVMVCS.Domain.Enums;
 
 namespace SutkiVMVCS.Services.Shared;
 

@@ -2,13 +2,13 @@
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
+using SutkiVMVCS.Data;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Services.Shared;
-using SutkiVMVCS.Data;
+using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.Data.Models;
 
-namespace SutkiVMV.Services;
+namespace SutkiVMVCS.Services;
 
 public class ICalService
 {

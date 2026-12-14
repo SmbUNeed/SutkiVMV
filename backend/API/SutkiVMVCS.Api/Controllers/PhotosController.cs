@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
+using SutkiVMVCS.Data;
+using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Services.Shared;
 
-namespace SutkiVMV.Controllers;
+namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/apartments/{aptId:int}/photos")]

@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
+using SutkiVMVCS.Data;
+using SutkiVMVCS.Models;
 using System.Security.Claims;
 
 namespace SutkiVMVCS.Controllers

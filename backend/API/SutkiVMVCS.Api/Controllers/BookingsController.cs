@@ -1,14 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
-using SutkiVMV.ModelsDTO;
 using SutkiVMVCS.Data;
+using SutkiVMVCS.Models;
+using SutkiVMVCS.ModelsDTO;
 using SutkiVMVCS.Services.Shared;
 using SutkiVMVCS.Services.YooKassa;
+using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.Data.Models;
 
-namespace SutkiVMV.Controllers;
+namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]

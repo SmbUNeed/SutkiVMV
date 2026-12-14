@@ -2,17 +2,17 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
-using SutkiVMV.ModelsDTO;
 using SutkiVMVCS.Data;
+using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.ModelsDTO;
 using SutkiVMVCS.Services.Shared;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace SutkiVMV.Controllers;
+namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/auth")]

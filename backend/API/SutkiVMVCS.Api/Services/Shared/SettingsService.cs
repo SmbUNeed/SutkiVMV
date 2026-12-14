@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
+using SutkiVMVCS.Data;
+using SutkiVMVCS.Data.Models;
 
 namespace SutkiVMVCS.Services.Shared
 {

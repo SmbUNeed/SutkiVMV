@@ -1,4 +1,4 @@
-﻿using SutkiVMV.Models;
+﻿using SutkiVMVCS.Data.Models;
 
 namespace SutkiVMVCS.Services.YooKassa
 {

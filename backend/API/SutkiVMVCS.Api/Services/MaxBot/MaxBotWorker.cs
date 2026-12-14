@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
 using SutkiVMVCS.Data;
 using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.Data.Models;
 
 public interface IMaxService
 {

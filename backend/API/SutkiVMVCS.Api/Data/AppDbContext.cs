@@ -1,13 +1,13 @@
 using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
-using SutkiVMV.Models;
 using SutkiVMVCS.Api.Services.Security;
 using SutkiVMVCS.Services.Security;
 using System.Linq.Expressions;
 using System.Security.Cryptography;
+using SutkiVMVCS.Data.Models;
 
-namespace SutkiVMV.Data;
+namespace SutkiVMVCS.Data;
 
 public class AppDbContext : DbContext
 {

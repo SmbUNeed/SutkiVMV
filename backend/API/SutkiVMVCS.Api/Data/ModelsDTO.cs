@@ -1,7 +1,7 @@
-using SutkiVMV.Models;
+using SutkiVMVCS.Data.Models;
 using System.ComponentModel.DataAnnotations;
 
-namespace SutkiVMV.ModelsDTO;
+namespace SutkiVMVCS.ModelsDTO;
 
 // ── Apartment ──────────────────────────────────────────────────────────
 public class ApartmentDto

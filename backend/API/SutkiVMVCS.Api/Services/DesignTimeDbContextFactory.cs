@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using SutkiVMV.Data;
+using SutkiVMVCS.Data;
 using SutkiVMVCS.Api.Services.Security;
 using SutkiVMVCS.Services.Security;
 

@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
-using SutkiVMV.ModelsDTO;
+using SutkiVMVCS.Data;
+using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.ModelsDTO;
 using SutkiVMVCS.Services.Shared;
 
-namespace SutkiVMV.Controllers;
+namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/clients")]

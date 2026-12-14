@@ -30,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
+    <Folder Include="DTOs\Apartments\" />
     <Folder Include="wwwroot\" />
   </ItemGroup>
 

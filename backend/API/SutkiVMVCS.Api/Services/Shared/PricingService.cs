@@ -1,5 +1,5 @@
-﻿using SutkiVMV.Models;
-using SutkiVMV.ModelsDTO;
+﻿using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.ModelsDTO;
 
 namespace SutkiVMVCS.Services.Shared
 {

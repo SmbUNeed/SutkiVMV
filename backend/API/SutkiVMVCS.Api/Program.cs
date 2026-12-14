@@ -5,9 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Resend;
-using SutkiVMV.Data;
-using SutkiVMV.Models;
-using SutkiVMV.Services;
+using SutkiVMVCS.Data;
+using SutkiVMVCS.Services;
 using SutkiVMVCS.Api.Services.Security;
 using SutkiVMVCS.Controllers;
 using SutkiVMVCS.Services.Security;
@@ -17,6 +16,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json.Serialization;
 using Telegram.Bot;
+using SutkiVMVCS.Data.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 

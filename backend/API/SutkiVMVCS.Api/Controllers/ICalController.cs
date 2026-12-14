@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SutkiVMV.Data;
-using SutkiVMV.ModelsDTO;
-using SutkiVMV.Models;
-using SutkiVMV.Services;
+using SutkiVMVCS.Data;
+using SutkiVMVCS.ModelsDTO;
+using SutkiVMVCS.Models;
+using SutkiVMVCS.Services;
 
-namespace SutkiVMV.Controllers;
+namespace SutkiVMVCS.Controllers;
 
 [ApiController]
 [Route("api/ical")]

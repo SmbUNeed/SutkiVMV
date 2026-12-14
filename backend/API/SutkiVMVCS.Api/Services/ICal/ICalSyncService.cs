@@ -1,7 +1,7 @@
-﻿using SutkiVMV.Data;
+﻿using SutkiVMVCS.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace SutkiVMV.Services;
+namespace SutkiVMVCS.Services;
 
 public class ICalSyncService : BackgroundService
 {
