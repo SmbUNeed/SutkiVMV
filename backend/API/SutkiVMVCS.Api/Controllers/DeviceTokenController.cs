@@ -1,45 +1,20 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SutkiVMVCS.Data;
-using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.DTOs.DeviceTokens;
+using SutkiVMVCS.Services.Shared;
 
-namespace SutkiVMVCS.Controllers
+namespace SutkiVMVCS.Controllers;
+
+[Authorize]
+[Route("api/device-tokens")]
+public class DeviceTokenController : ApiControllerBase
 {
-    [ApiController]
-    [Route("api/device-tokens")]
-    [Authorize(Roles = "Admin")]
-    public class DeviceTokenController : ApiControllerBase
-    {
-        private readonly AppDbContext _context;
+    private readonly DeviceTokenService _deviceTokenService;
 
-        public DeviceTokenController(AppDbContext context)
-        {
-            _context = context;
-        }
+    public DeviceTokenController(DeviceTokenService deviceTokenService) =>
+        _deviceTokenService = deviceTokenService;
 
-        [HttpPost]
-        [Authorize]
-        public async Task<IActionResult> Register([FromBody] DeviceTokenDto dto)
-        {
-            int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int userId);
-
-            var existing = await _context.DeviceTokens.FirstOrDefaultAsync(t => t.UserId == userId);
-            if (existing != null)
-            {
-                existing.Token = dto.Token;
-                existing.UpdatedAt = DateTime.UtcNow;
-            }
-            else
-            {
-                _context.DeviceTokens.Add(new DeviceToken { UserId = userId, Token = dto.Token });
-            }
-
-            await _context.SaveChangesAsync();
-            return Ok();
-        }
-    }
-
-    public record DeviceTokenDto(string Token);
+    [HttpPost]
+    public async Task<IActionResult> Register([FromBody] DeviceTokenDto dto, CancellationToken ct) =>
+        TryGetUserId() is int userId ? FromResult(await _deviceTokenService.RegisterAsync(userId, dto.Token, ct)) : Unauthorized();
 }
