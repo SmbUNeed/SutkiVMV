@@ -1,255 +1,48 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SutkiVMVCS.Data;
-using SutkiVMVCS.Data.Models;
-using SutkiVMVCS.Domain.Enums;
-using SutkiVMVCS.DTOs.Apartments;
 using SutkiVMVCS.DTOs.WikiPlaces;
 using SutkiVMVCS.Services.Shared;
 
 namespace SutkiVMVCS.Controllers;
 
-[ApiController]
 [Route("api/wiki-places")]
 public class WikiPlacesController : ApiControllerBase
 {
-    private readonly AppDbContext _context;
-    private readonly string _uploadRoot;
+    private readonly WikiPlaceService _wikiPlaceService;
 
-    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
-
-    public WikiPlacesController(AppDbContext context, UploadSettings upload)
-    {
-        _context = context;
-        _uploadRoot = upload.WikiUploadPath;
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  GET ALL
-    // ═══════════════════════════════════════════════════════════════════
+    public WikiPlacesController(WikiPlaceService wikiPlaceService) =>
+        _wikiPlaceService = wikiPlaceService;
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<WikiPlaceDto>>> GetAll()
-    {
-        var places = await _context.WikiPlaces
-            .AsNoTracking()
-            .ToListAsync();
-
-        return Ok(places.Select(ToDto));
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  GET BY ID + квартиры рядом
-    // ═══════════════════════════════════════════════════════════════════
+    public async Task<ActionResult<IEnumerable<WikiPlaceDto>>> GetAll(CancellationToken ct) =>
+        Ok(await _wikiPlaceService.GetAllAsync(ct));
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<WikiPlaceDto>> GetById(int id)
-    {
-        var place = await _context.WikiPlaces
-            .Include(w => w.NearbyPlace)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(w => w.Id == id);
-
-        if (place == null) return NotFound();
-
-        var dto = ToDto(place);
-
-        if (place.NearbyPlace != null)
-        {
-            dto.NearbyApartments = await _context.Set<ApartmentNearbyPlace>()
-                .Where(an => an.NearbyPlaceId == place.NearbyPlace.Id
-                          && an.Apartment.IsActive
-                          && !an.Apartment.IsDeleted)
-                .Include(an => an.Apartment).ThenInclude(a => a.ApartmentGallery)
-                .AsNoTracking()
-                .Select(an => new ApartmentDto
-                {
-                    Id = an.Apartment.Id,
-                    Title = an.Apartment.Title,
-                    PricePerNight = an.Apartment.PricePerNight,
-                    MainImage = an.Apartment.ApartmentGallery
-                                       .Where(g => g.IsMain).Select(g => g.ImagePath)
-                                       .FirstOrDefault()
-                                  ?? an.Apartment.ApartmentGallery
-                                       .Select(g => g.ImagePath).FirstOrDefault()
-                })
-                .ToListAsync();
-        }
-
-        return Ok(dto);
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  CREATE
-    // ═══════════════════════════════════════════════════════════════════
+    public async Task<ActionResult<WikiPlaceDto>> GetById(int id, CancellationToken ct) =>
+        FromActionResult(await _wikiPlaceService.GetByIdAsync(id, ct));
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<WikiPlaceDto>> Create(CreateWikiPlaceDto dto, CancellationToken ct)
-    {
-        var wikiPlace = new WikiPlace
-        {
-            Name = dto.Name,
-            Description = dto.Description,
-            PhotoPath = dto.PhotoPath,
-            Type = Enum.TryParse<WikiPlaceType>(dto.Type, true, out var t) ? t : WikiPlaceType.Other,
-            NearbyPlaceId = dto.NearbyPlaceId
-        };
-        _context.WikiPlaces.Add(wikiPlace);
-        await _context.SaveChangesAsync(ct);
-
-        if (dto.NearbyPlaceId.HasValue)
-        {
-            var nearby = await _context.NearbyPlaces.FindAsync(dto.NearbyPlaceId.Value, ct);
-            if (nearby != null)
-            {
-                nearby.WikiPlaceId = wikiPlace.Id;
-                await _context.SaveChangesAsync(ct);
-            }
-        }
-
-        return Ok(ToDto(wikiPlace));
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  UPDATE
-    // ═══════════════════════════════════════════════════════════════════
+    public async Task<ActionResult<WikiPlaceDto>> Create([FromBody] CreateWikiPlaceDto dto, CancellationToken ct) =>
+        Ok(await _wikiPlaceService.CreateAsync(dto, ct));
 
     [HttpPut("{id:int}")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult> Update(int id, UpdateWikiPlaceDto dto, CancellationToken ct)
-    {
-        var place = await _context.WikiPlaces.FindAsync(id, ct);
-        if (place == null) return NotFound();
-
-        place.Name = dto.Name;
-        place.Description = dto.Description;
-        place.Type = Enum.TryParse<WikiPlaceType>(dto.Type, true, out var t) ? t : WikiPlaceType.Other;
-
-        var oldNearby = await _context.NearbyPlaces
-            .FirstOrDefaultAsync(n => n.WikiPlaceId == id, ct);
-        if (oldNearby != null) oldNearby.WikiPlaceId = null;
-
-        place.NearbyPlaceId = dto.NearbyPlaceId;
-        await _context.SaveChangesAsync(ct);
-
-        // Ставим новую обратную связь
-        if (dto.NearbyPlaceId.HasValue)
-        {
-            var nearby = await _context.NearbyPlaces.FindAsync(dto.NearbyPlaceId.Value, ct);
-            if (nearby != null)
-            {
-                nearby.WikiPlaceId = place.Id;
-                await _context.SaveChangesAsync(ct);
-            }
-        }
-
-        return NoContent();
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  DELETE
-    // ═══════════════════════════════════════════════════════════════════
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateWikiPlaceDto dto, CancellationToken ct) =>
+        FromResult(await _wikiPlaceService.UpdateAsync(id, dto, ct));
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult> Delete(int id, CancellationToken ct)
-    {
-        var place = await _context.WikiPlaces.FindAsync(new object[] { id }, ct);
-        if (place == null) return NotFound();
-
-        var oldPath = place.PhotoPath;
-        _context.WikiPlaces.Remove(place);
-        await _context.SaveChangesAsync(ct);
-
-        TryDeleteFile(oldPath);
-        return NoContent();
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  UPLOAD PHOTO
-    // ═══════════════════════════════════════════════════════════════════
+    public async Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        FromResult(await _wikiPlaceService.DeleteAsync(id, ct));
 
     [HttpPost("{id:int}/photo")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult> UploadPhoto(int id, CancellationToken ct,
-        [FromForm] IFormFile file)
-    {
-        var place = await _context.WikiPlaces.FindAsync(id);
-        if (place == null) return NotFound(new { message = "Место не найдено" });
-        if (file == null || file.Length == 0) return BadRequest(new { message = "Файл не передан" });
-
-        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(ext))
-            return BadRequest(new { message = "Недопустимый формат файла" });
-
-        if (!string.IsNullOrEmpty(place.PhotoPath))
-        {
-            const string prefix = "/wiki_places/";
-            if (place.PhotoPath.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                var relPath = place.PhotoPath.Substring(prefix.Length);
-                var root = Path.GetFullPath(_uploadRoot) + Path.DirectorySeparatorChar;
-                var diskPath = Path.GetFullPath(Path.Combine(_uploadRoot, relPath));
-                if (diskPath.StartsWith(root, StringComparison.Ordinal) && System.IO.File.Exists(diskPath))
-                    System.IO.File.Delete(diskPath);
-            }
-        }
-
-        // Сохраняем новое фото в /uploads/wiki/{id}/
-        var dir = Path.Combine(_uploadRoot, id.ToString());
-        Directory.CreateDirectory(dir);
-
-        var fileName = await ImageHelper.SaveAsWebp(file.OpenReadStream(), dir);
-
-        place.PhotoPath = $"/wiki_places/{id}/{fileName}";
-        await _context.SaveChangesAsync(ct);
-
-        return Ok(new { photoPath = place.PhotoPath });
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  DELETE PHOTO
-    // ═══════════════════════════════════════════════════════════════════
+    public async Task<IActionResult> UploadPhoto(int id, [FromForm] IFormFile? file, CancellationToken ct) =>
+        FromResult(await _wikiPlaceService.UploadPhotoAsync(id, file, ct));
 
     [HttpDelete("{id:int}/photo")]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult> DeletePhoto(int id, CancellationToken ct)
-    {
-        var place = await _context.WikiPlaces.FindAsync(new object[] { id }, ct);
-        if (place == null) return NotFound();
-        if (string.IsNullOrEmpty(place.PhotoPath)) return NoContent();
-
-        var oldPath = place.PhotoPath;
-        place.PhotoPath = "";
-        await _context.SaveChangesAsync(ct);
-
-        TryDeleteFile(oldPath);
-        return NoContent();
-    }
-
-    private void TryDeleteFile(string? photoPath)
-    {
-        const string prefix = "/wiki_places/";
-        if (string.IsNullOrEmpty(photoPath) || !photoPath.StartsWith(prefix, StringComparison.Ordinal)) return;
-        var root = Path.GetFullPath(_uploadRoot) + Path.DirectorySeparatorChar;
-        var diskPath = Path.GetFullPath(Path.Combine(_uploadRoot, photoPath.Substring(prefix.Length)));
-        if (diskPath.StartsWith(root, StringComparison.Ordinal) && System.IO.File.Exists(diskPath))
-            System.IO.File.Delete(diskPath);
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    //  ToDto
-    // ═══════════════════════════════════════════════════════════════════
-
-    static WikiPlaceDto ToDto(WikiPlace wp) => new()
-    {
-        Id = wp.Id,
-        Name = wp.Name,
-        Description = wp.Description,
-        PhotoPath = wp.PhotoPath,
-        Type = wp.Type.ToString().ToLower(),
-        NearbyPlaceId = wp.NearbyPlaceId
-    };
+    public async Task<IActionResult> DeletePhoto(int id, CancellationToken ct) =>
+        FromResult(await _wikiPlaceService.DeletePhotoAsync(id, ct));
 }
