@@ -6,9 +6,10 @@ using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.Services.Shared;
 
-namespace SutkiVMVCS.Services;
+namespace SutkiVMVCS.Services.ICal;
 
 public class ICalService
 {
@@ -23,12 +24,12 @@ public class ICalService
         _max = max;
     }
 
-    public async Task<string> ExportAsync(int apartmentId)
+    public async Task<string> ExportAsync(int apartmentId, CancellationToken ct = default)
     {
         var apt = await _context.Apartments
             .Include(a => a.Bookings)
             .AsNoTracking()
-            .FirstOrDefaultAsync(a => a.Id == apartmentId);
+            .FirstOrDefaultAsync(a => a.Id == apartmentId, ct);
 
         if (apt == null) return "";
 
@@ -48,23 +49,80 @@ public class ICalService
         return new CalendarSerializer().SerializeToString(calendar) ?? "";
     }
 
-    public async Task ImportAsync(ExternalCalendar extCal)
+    public async Task<List<ExternalCalendar>> GetExternalAsync(int apartmentId, CancellationToken ct = default) =>
+        await _context.ExternalCalendars
+            .Where(c => c.ApartmentId == apartmentId)
+            .AsNoTracking()
+            .ToListAsync(ct);
+
+    public async Task<ServiceResult<ExternalCalendar>> AddExternalAsync(
+        int apartmentId,
+        AddExternalCalendarDto dto,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(dto.ICalUrl))
+            return ServiceResult<ExternalCalendar>.Fail("Ссылка на iCal не может быть пустой", 400);
+
+        var apartmentExists = await _context.Apartments
+            .AnyAsync(a => a.Id == apartmentId && !a.IsDeleted, ct);
+        if (!apartmentExists)
+            return ServiceResult<ExternalCalendar>.Fail("Квартира не найдена", 404);
+
+        var cal = new ExternalCalendar
+        {
+            ApartmentId = apartmentId,
+            Name = dto.Name?.Trim() ?? "",
+            ICalUrl = dto.ICalUrl.Trim()
+        };
+
+        _context.ExternalCalendars.Add(cal);
+        await _context.SaveChangesAsync(ct);
+
+        return ServiceResult<ExternalCalendar>.Ok(cal, 201);
+    }
+
+    public async Task<ServiceResult<object>> DeleteExternalAsync(int id, CancellationToken ct = default)
+    {
+        var cal = await _context.ExternalCalendars.FindAsync([id], ct);
+        if (cal == null)
+            return ServiceResult<object>.Fail("Внешний календарь не найден", 404);
+
+        _context.ExternalCalendars.Remove(cal);
+        await _context.SaveChangesAsync(ct);
+
+        return ServiceResult<object>.Ok(new { }, 204);
+    }
+
+    public async Task<int> SyncAsync(int apartmentId, CancellationToken ct = default)
+    {
+        var cals = await _context.ExternalCalendars
+            .Where(c => c.ApartmentId == apartmentId)
+            .ToListAsync(ct);
+
+        foreach (var cal in cals)
+            await ImportAsync(cal, ct);
+
+        return cals.Count;
+    }
+
+    public async Task ImportAsync(ExternalCalendar extCal, CancellationToken ct = default)
     {
         using var http = new HttpClient();
         string icsContent;
-        try { icsContent = await http.GetStringAsync(extCal.ICalUrl); }
+        try { icsContent = await http.GetStringAsync(extCal.ICalUrl, ct); }
         catch { return; }
 
         var calendar = Calendar.Load(icsContent);
         if (calendar == null) return;
 
-        var newBookings = new List<string>(); // для уведомлений
+        var newBookings = new List<string>();
         var changedBookings = new List<string>();
 
         var local = await _context.Bookings
             .Where(b => b.ApartmentId == extCal.ApartmentId && b.Status == BookingStatus.Confirmed)
             .Select(b => new { b.StartDate, b.EndDate })
-            .ToListAsync();
+            .ToListAsync(ct);
+
         var keepUids = new HashSet<string>();
 
         foreach (var ev in calendar.Events)
@@ -73,7 +131,7 @@ public class ICalService
                 continue;
             if (ev.DtStart == null || ev.DtEnd == null) continue;
 
-            var uid = ev.Uid ?? $"{extCal.Name}-{ev.DtStart}-{ev.DtEnd}";
+            var uid = ev.Uid;
             var newStart = ev.DtStart.AsUtc;
             var newEnd = ev.DtEnd.AsUtc;
 
@@ -81,11 +139,10 @@ public class ICalService
             if (local.Any(b => b.StartDate.Date == newStart.Date && b.EndDate.Date == newEnd.Date)) continue;
 
             var existing = await _context.ExternalBookings
-                .FirstOrDefaultAsync(e => e.ExternalId == uid);
+                .FirstOrDefaultAsync(e => e.ExternalId == uid, ct);
 
             if (existing == null)
             {
-                // Новая бронь
                 _context.ExternalBookings.Add(new ExternalBooking
                 {
                     ApartmentId = extCal.ApartmentId,
@@ -98,7 +155,6 @@ public class ICalService
             }
             else if (existing.StartDate != newStart || existing.EndDate != newEnd)
             {
-                // Даты изменились
                 var oldStart = existing.StartDate;
                 var oldEnd = existing.EndDate;
                 existing.StartDate = newStart;
@@ -108,56 +164,43 @@ public class ICalService
             }
         }
 
-        // Удаляем отменённые
-        var uids = calendar.Events.Select(e => e.Uid).ToHashSet();
         var toDelete = await _context.ExternalBookings
             .Where(e => e.ApartmentId == extCal.ApartmentId
                 && e.Source == extCal.Name
                 && !keepUids.Contains(e.ExternalId))
-            .ToListAsync();
+            .ToListAsync(ct);
         _context.ExternalBookings.RemoveRange(toDelete);
 
         extCal.LastSync = DateTime.UtcNow;
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(ct);
 
-        // ── Уведомления ─────────────────────────────────────────────────
-        var apt = await _context.Apartments.FindAsync(extCal.ApartmentId);
+        var apt = await _context.Apartments.FindAsync([extCal.ApartmentId], ct);
         var aptName = apt?.Title ?? $"Квартира #{extCal.ApartmentId}";
-        var tokens = await _context.DeviceTokens.Select(t => t.Token).ToListAsync();
+        var tokens = await _context.DeviceTokens.Select(t => t.Token).ToListAsync(ct);
 
         foreach (var info in newBookings)
         {
             var msg = $"🔔 Новая бронь ({info})\n🏠 {aptName}";
-
             try { await _max.SendNotificationAsync(msg); } catch { }
 
             foreach (var token in tokens)
             {
                 bool isSuccess = await _fcm.SendAsync(token, "Новая внешняя бронь", $"{aptName}: {info}");
-
                 if (!isSuccess)
-                {
-                    await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync();
-                    await _context.SaveChangesAsync();
-                }
+                    await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync(ct);
             }
         }
 
         foreach (var info in changedBookings)
         {
             var msg = $"✏️ Изменение брони ({info})\n🏠 {aptName}";
-
             try { await _max.SendNotificationAsync(msg); } catch { }
 
             foreach (var token in tokens)
             {
                 bool isSuccess = await _fcm.SendAsync(token, "Изменение брони", $"{aptName}: {info}");
-
                 if (!isSuccess)
-                {
-                    await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync();
-                    await _context.SaveChangesAsync();
-                }
+                    await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync(ct);
             }
         }
     }

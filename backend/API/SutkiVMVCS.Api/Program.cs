@@ -12,6 +12,7 @@ using SutkiVMVCS.Api.Services.Security;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Services;
+using SutkiVMVCS.Services.ICal;
 using SutkiVMVCS.Services.Security;
 using SutkiVMVCS.Services.Shared;
 using SutkiVMVCS.Services.YooKassa;
@@ -142,7 +143,6 @@ builder.Services.AddHttpClient<IResend, ResendClient>();
 builder.Services.AddHttpClient<IYooKassaService, YooKassaService>();
 
 builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<ICalService>();
 builder.Services.AddScoped<SettingsService>();
 
 builder.Services.AddSingleton<FcmService>();
@@ -165,6 +165,7 @@ builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<AmenityService>();
 builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<DeviceTokenService>();
+builder.Services.AddScoped<ICalService>();
 
 builder.Services.AddScoped<NotificationDispatchService>();
 
