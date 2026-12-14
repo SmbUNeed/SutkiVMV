@@ -12,7 +12,6 @@ using SutkiVMVCS.Api.Services.Security;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Services;
-using SutkiVMVCS.Services.ICal;
 using SutkiVMVCS.Services.Security;
 using SutkiVMVCS.Services.Shared;
 using SutkiVMVCS.Services.YooKassa;

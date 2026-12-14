@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.DTOs.Bookings;
-using SutkiVMVCS.Services.ICal;
+using SutkiVMVCS.Services.Shared;
 
 namespace SutkiVMVCS.Controllers;
 

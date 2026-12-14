@@ -7,21 +7,18 @@ using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.DTOs.Bookings;
-using SutkiVMVCS.Services.Shared;
 
-namespace SutkiVMVCS.Services.ICal;
+namespace SutkiVMVCS.Services.Shared;
 
 public class ICalService
 {
     private readonly AppDbContext _context;
-    private readonly FcmService _fcm;
-    private readonly IMaxService _max;
+    private readonly NotificationDispatchService _notifications;
 
-    public ICalService(AppDbContext context, FcmService fcm, IMaxService max)
+    public ICalService(AppDbContext context, FcmService fcm, IMaxService max, NotificationDispatchService notifications)
     {
         _context = context;
-        _fcm = fcm;
-        _max = max;
+        _notifications = notifications;
     }
 
     public async Task<string> ExportAsync(int apartmentId, CancellationToken ct = default)
@@ -176,32 +173,11 @@ public class ICalService
 
         var apt = await _context.Apartments.FindAsync([extCal.ApartmentId], ct);
         var aptName = apt?.Title ?? $"Квартира #{extCal.ApartmentId}";
-        var tokens = await _context.DeviceTokens.Select(t => t.Token).ToListAsync(ct);
 
         foreach (var info in newBookings)
-        {
-            var msg = $"🔔 Новая бронь ({info})\n🏠 {aptName}";
-            try { await _max.SendNotificationAsync(msg); } catch { }
-
-            foreach (var token in tokens)
-            {
-                bool isSuccess = await _fcm.SendAsync(token, "Новая внешняя бронь", $"{aptName}: {info}");
-                if (!isSuccess)
-                    await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync(ct);
-            }
-        }
+            await _notifications.NotifyExternalBookingChangeAsync("Новая внешняя бронь", info, aptName, ct);
 
         foreach (var info in changedBookings)
-        {
-            var msg = $"✏️ Изменение брони ({info})\n🏠 {aptName}";
-            try { await _max.SendNotificationAsync(msg); } catch { }
-
-            foreach (var token in tokens)
-            {
-                bool isSuccess = await _fcm.SendAsync(token, "Изменение брони", $"{aptName}: {info}");
-                if (!isSuccess)
-                    await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync(ct);
-            }
-        }
+            await _notifications.NotifyExternalBookingChangeAsync("Изменение брони", info, aptName, ct);
     }
 }

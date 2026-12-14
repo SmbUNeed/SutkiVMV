@@ -15,15 +15,19 @@ public class PaymentService
     private readonly AppDbContext _context;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IYooKassaService _yooKassa;
+    private readonly NotificationDispatchService _notifications;
 
     public PaymentService(
         AppDbContext context,
         IServiceScopeFactory scopeFactory,
-        IYooKassaService yooKassa)
+        IYooKassaService yooKassa,
+        NotificationDispatchService notifications
+        )
     {
         _context = context;
         _scopeFactory = scopeFactory;
         _yooKassa = yooKassa;
+        _notifications = notifications;
     }
 
     public async Task<List<Payment>> GetAllPaymentsAsync(CancellationToken ct) =>
@@ -421,7 +425,7 @@ public class PaymentService
                     await _context.SaveChangesAsync(ct);
                 }
 
-                await NotifyPaidAsync(booking, payment.Type, ct);
+                await _notifications.NotifyPaymentSucceededAsync(booking, payment.Type, ct);
                 break;
 
             case "canceled":
@@ -439,55 +443,5 @@ public class PaymentService
                 }
                 break;
         }
-    }
-
-    private async Task NotifyPaidAsync(Booking booking, PaymentType type, CancellationToken ct)
-    {
-        string pay = type switch
-        {
-            PaymentType.Prepayment => "Предоплата",
-            PaymentType.Balance => "Доплата",
-            PaymentType.Full => "Полная оплата",
-            PaymentType.Refund => "Возврат",
-            _ => "Операция"
-        };
-
-        using var scope = _scopeFactory.CreateScope();
-        try
-        {
-            var max = scope.ServiceProvider.GetRequiredService<IMaxService>();
-            await max.SendBookingNotificationAsync(
-                $"💳 {pay}\n🏠 {booking.Apartment?.Title}\n" +
-                $"👤 {booking.Client?.FullName}  {booking.Client?.PhoneNumber}\n" +
-                $"📅 {booking.StartDate:dd.MM.yyyy} — {booking.EndDate:dd.MM.yyyy}\n" +
-                $"💰 {booking.TotalPrice:N0} ₽",
-                booking.Id);
-        }
-        catch (Exception ex) { Console.WriteLine($"[Payments] MAX error: {ex.Message}"); }
-
-        try
-        {
-            var data = new Dictionary<string, string>
-            {
-                ["bookingId"] = booking.Id.ToString()
-            };
-            var tokens = await _context.DeviceTokens.Select(t => t.Token).ToListAsync(ct);
-            var fcm = scope.ServiceProvider.GetRequiredService<FcmService>();
-
-            foreach (var token in tokens)
-            {
-                bool isSuccess = await fcm.SendAsync(
-                    token,
-                    pay,
-                    $"{booking.Apartment?.Title ?? ""}: {booking.StartDate:dd.MM} — {booking.EndDate:dd.MM}",
-                    data);
-
-                if (!isSuccess)
-                {
-                    await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync(ct);
-                }
-            }
-        }
-        catch (Exception ex) { Console.WriteLine($"[Payments] Fcm error: {ex.Message}"); }
     }
 }
