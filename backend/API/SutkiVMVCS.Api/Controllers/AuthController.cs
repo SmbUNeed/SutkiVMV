@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SutkiVMVCS.Data;
 using SutkiVMVCS.DTOs.Auth;
 using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.DTOs.Clients;
@@ -13,13 +12,11 @@ namespace SutkiVMVCS.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly AppDbContext _context;
     private readonly AuthService _authService;
     private readonly BookingService _bookingService;
 
-    public AuthController(AppDbContext context, AuthService authService, BookingService userBookingsService)
+    public AuthController(AuthService authService, BookingService userBookingsService)
     {
-        _context = context;
         _authService = authService;
         _bookingService = userBookingsService;
     }
