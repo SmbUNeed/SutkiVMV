@@ -167,6 +167,7 @@ builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<DeviceTokenService>();
 builder.Services.AddScoped<ICalService>();
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<PhotoService>();
 
 builder.Services.AddScoped<NotificationDispatchService>();
 
