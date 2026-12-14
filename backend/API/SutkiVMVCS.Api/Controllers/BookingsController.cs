@@ -6,6 +6,7 @@ using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.DTOs.Payments;
+using SutkiVMVCS.Mappers;
 using SutkiVMVCS.Services.Shared;
 using SutkiVMVCS.Services.YooKassa;
 
@@ -16,6 +17,7 @@ namespace SutkiVMVCS.Controllers;
 public class BookingsController : ControllerBase
 {
     private readonly AppDbContext _context;
+
     public BookingsController(AppDbContext context)
     {
         _context = context;
@@ -24,18 +26,8 @@ public class BookingsController : ControllerBase
     // GET /api/bookings — для административной панели
     [HttpGet]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<IEnumerable<AdminBookingDto>>> GetAll()
-    {
-        var bookings = await _context.Bookings
-            .Include(b => b.Apartment)
-            .Include(b => b.Client)
-            .Include(b => b.Payments)
-            .OrderByDescending(b => b.CreatedAt)
-            .AsNoTracking()
-            .ToListAsync();
-
-        return Ok(bookings.Select(ToAdminDto));
-    }
+    public async Task<ActionResult<IEnumerable<AdminBookingDto>>> GetAll(CancellationToken ct) =>
+        Ok(await _bookingService.GetAllAsync(ct));
 
     // GET /api/bookings/apartment/{apartmentId}
     [HttpGet("apartment/{apartmentId:int}")]
@@ -70,7 +62,7 @@ public class BookingsController : ControllerBase
             .AsNoTracking()
             .ToListAsync();
 
-        return Ok(bookings.Select(ToAdminDto));
+        return Ok(bookings.Select(b => b.ToAdminDto()));
     }
 
     // POST /api/bookings — создание брони администратором
@@ -371,29 +363,4 @@ public class BookingsController : ControllerBase
     private static bool HasActivePendingPayment(Booking b) =>
         b.Payments.Any(p => p.Status == PaymentStatus.Pending
                          && p.CreatedAt > DateTime.UtcNow.AddMinutes(-60));
-
-    // ── Helpers ──────────────────────────────────────────────────────────────
-
-    private static AdminBookingDto ToAdminDto(Booking b) => new()
-    {
-        Id = b.Id,
-        ApartmentId = b.ApartmentId,
-        ApartmentTitle = b.Apartment?.Title ?? "",
-        ClientId = b.ClientId,
-        ClientTag = b.Client?.AdminTag ?? "",
-        ClientName = b.Client?.FullName ?? "",
-        ClientPhone = b.Client?.PhoneNumber ?? "",
-        StartDate = b.StartDate,
-        EndDate = b.EndDate,
-        TotalPrice = b.TotalPrice,
-        BasePrice = b.BasePrice,
-        DiscountAmount = b.DiscountAmount,
-        PrepaymentAmount = b.PrepaymentAmount,
-        PaidAmount = b.PaidAmount,
-        Status = b.Status.ToString(),
-        Source = b.Source.ToString(),
-        CreatedAt = b.CreatedAt,
-        Guests = b.Guests,
-        PublicToken = b.PublicToken
-    };
 }
