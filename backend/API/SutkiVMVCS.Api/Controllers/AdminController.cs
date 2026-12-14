@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 using SkiaSharp;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
-using SutkiVMVCS.ModelsDTO;
+using SutkiVMVCS.DTOs.PriceRules;
 using SutkiVMVCS.Services.Security;
 using SutkiVMVCS.Services.Shared;
 using System.Text;

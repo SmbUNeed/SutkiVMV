@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
-using SutkiVMVCS.ModelsDTO;
+using SutkiVMVCS.DTOs.Clients;
 using SutkiVMVCS.Services.Shared;
 
 namespace SutkiVMVCS.Controllers;

@@ -4,7 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
-using SutkiVMVCS.ModelsDTO;
+using SutkiVMVCS.DTOs.Apartments;
+using SutkiVMVCS.DTOs.WikiPlaces;
 using SutkiVMVCS.Services.Shared;
 
 namespace SutkiVMVCS.Controllers;
@@ -90,7 +91,7 @@ public class WikiPlacesController : ControllerBase
         var wikiPlace = new WikiPlace
         {
             Name = dto.Name,
-            Description = dto.Description,  
+            Description = dto.Description,
             PhotoPath = dto.PhotoPath,
             Type = Enum.TryParse<WikiPlaceType>(dto.Type, true, out var t) ? t : WikiPlaceType.Other,
             NearbyPlaceId = dto.NearbyPlaceId

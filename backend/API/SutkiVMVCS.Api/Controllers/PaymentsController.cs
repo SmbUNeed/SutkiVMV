@@ -2,8 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
-using SutkiVMVCS.Models;
-using SutkiVMVCS.ModelsDTO;
 using SutkiVMVCS.Services.Shared;
 using SutkiVMVCS.Services.YooKassa;
 using System.Globalization;
@@ -11,6 +9,8 @@ using System.Security.Claims;
 using System.Text.Json;
 using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.DTOs.Payments;
+using SutkiVMVCS.DTOs.Bookings;
 
 [ApiController]
 [Route("api/payments")]

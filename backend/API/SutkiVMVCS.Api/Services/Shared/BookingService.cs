@@ -1,16 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
-using SutkiVMVCS.ModelsDTO;
-using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.Domain.Enums;
 
 namespace SutkiVMVCS.Services.Shared
 {
     public class BookingService
     {
         private readonly AppDbContext _context;
-        public BookingService(AppDbContext context) { 
+        public BookingService(AppDbContext context)
+        {
             _context = context;
         }
 

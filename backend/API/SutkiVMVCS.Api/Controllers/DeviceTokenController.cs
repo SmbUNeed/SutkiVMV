@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
-using SutkiVMVCS.Models;
+using SutkiVMVCS.Data.Models;
 using System.Security.Claims;
 
 namespace SutkiVMVCS.Controllers

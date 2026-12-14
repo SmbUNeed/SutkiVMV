@@ -2,8 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
-using SutkiVMVCS.ModelsDTO;
-using SutkiVMVCS.Models;
+using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.Services;
 
 namespace SutkiVMVCS.Controllers;
