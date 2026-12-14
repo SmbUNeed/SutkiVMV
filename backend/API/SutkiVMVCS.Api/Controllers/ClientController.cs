@@ -17,9 +17,11 @@ public class ClientsController : ControllerBase
     public ClientsController(AppDbContext context) => _context = context;
 
     [HttpPut("{id:int}/reset-password")]
-    public async Task<IActionResult> ResetPassword(int id) {
-        if (_context.Users.Find(id) is { } user) {
-            
+    public async Task<IActionResult> ResetPassword(int id)
+    {
+        if (_context.Users.Find(id) is { } user)
+        {
+
         }
         return NotFound(new { message = "Клиент не найден" });
     }
@@ -100,7 +102,8 @@ public class ClientsController : ControllerBase
         var client = await _context.Clients.FindAsync(id);
         if (client == null) return NotFound();
 
-        if (client.UserId != null) {
+        if (client.UserId != null)
+        {
             var user = await _context.Users.FindAsync(client.UserId);
             if (user != null) _context.Users.Remove(user);
         }

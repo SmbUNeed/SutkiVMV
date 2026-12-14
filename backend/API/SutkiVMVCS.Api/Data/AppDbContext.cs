@@ -1,11 +1,11 @@
+using System.Linq.Expressions;
+using System.Security.Cryptography;
 using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using SutkiVMVCS.Api.Services.Security;
-using SutkiVMVCS.Services.Security;
-using System.Linq.Expressions;
-using System.Security.Cryptography;
 using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.Services.Security;
 
 namespace SutkiVMVCS.Data;
 
@@ -13,30 +13,31 @@ public class AppDbContext : DbContext
 {
     private readonly FieldEncryptor _encryptor;
     private readonly TrigramService _ts;
-    public AppDbContext(DbContextOptions<AppDbContext> options, FieldEncryptor encryptor, TrigramService ts) : base(options) {
+    public AppDbContext(DbContextOptions<AppDbContext> options, FieldEncryptor encryptor, TrigramService ts) : base(options)
+    {
         _encryptor = encryptor;
         _ts = ts;
     }
 
-    public DbSet<Apartment>            Apartments           => Set<Apartment>();
-    public DbSet<Booking>              Bookings             => Set<Booking>();
-    public DbSet<Payment>              Payments             => Set<Payment>();
-    public DbSet<Amenity>              Amenities            => Set<Amenity>();
-    public DbSet<Client>               Clients              => Set<Client>();
-    public DbSet<User>                 Users                => Set<User>();
-    public DbSet<ApartmentAmenity>     ApartmentAmenities   => Set<ApartmentAmenity>();
-    public DbSet<ApartmentGallery>     ApartmentGallery     => Set<ApartmentGallery>();
-    public DbSet<PendingRegistration>  PendingRegistrations => Set<PendingRegistration>();
-    public DbSet<Rule>                 Rules                => Set<Rule>();
-    public DbSet<NearbyPlace>          NearbyPlaces         => Set<NearbyPlace>();
-    public DbSet<ApartmentRule>        ApartmentRules       => Set<ApartmentRule>();
-    public DbSet<ApartmentNearbyPlace> ApartmentNearby      => Set<ApartmentNearbyPlace>();
-    public DbSet<WikiPlace>            WikiPlaces           => Set<WikiPlace>();
-    public DbSet<ExternalCalendar>     ExternalCalendars    => Set<ExternalCalendar>();
-    public DbSet<ExternalBooking>      ExternalBookings     => Set<ExternalBooking>();
-    public DbSet<DeviceToken>          DeviceTokens         => Set<DeviceToken>();
-    public DbSet<SiteSettings>         SiteSettings         => Set<SiteSettings>();
-    public DbSet<PriceRule>            PriceRules           => Set<PriceRule>();
+    public DbSet<Apartment> Apartments => Set<Apartment>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Amenity> Amenities => Set<Amenity>();
+    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<ApartmentAmenity> ApartmentAmenities => Set<ApartmentAmenity>();
+    public DbSet<ApartmentGallery> ApartmentGallery => Set<ApartmentGallery>();
+    public DbSet<PendingRegistration> PendingRegistrations => Set<PendingRegistration>();
+    public DbSet<Rule> Rules => Set<Rule>();
+    public DbSet<NearbyPlace> NearbyPlaces => Set<NearbyPlace>();
+    public DbSet<ApartmentRule> ApartmentRules => Set<ApartmentRule>();
+    public DbSet<ApartmentNearbyPlace> ApartmentNearby => Set<ApartmentNearbyPlace>();
+    public DbSet<WikiPlace> WikiPlaces => Set<WikiPlace>();
+    public DbSet<ExternalCalendar> ExternalCalendars => Set<ExternalCalendar>();
+    public DbSet<ExternalBooking> ExternalBookings => Set<ExternalBooking>();
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
+    public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
+    public DbSet<PriceRule> PriceRules => Set<PriceRule>();
     public DbSet<AppRelease> AppReleases => Set<AppRelease>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
@@ -69,7 +70,7 @@ public class AppDbContext : DbContext
 
     private void UpdateClientTrigrams()
     {
-        byte[] bloom(string n) => _ts.GenerateBloomFilter(n); 
+        byte[] bloom(string n) => _ts.GenerateBloomFilter(n);
         foreach (var entry in ChangeTracker.Entries<Client>()
                      .Where(e => e.State is EntityState.Added or EntityState.Modified))
         {
@@ -169,7 +170,7 @@ public class AppDbContext : DbContext
 
         // ── Индексы для частых запросов ───────────────────────────────
         modelBuilder.Entity<Apartment>()
-            .HasIndex(a => new { a.IsActive, a.IsDeleted });   
+            .HasIndex(a => new { a.IsActive, a.IsDeleted });
 
         modelBuilder.Entity<ApartmentRule>()
             .HasKey(ar => new { ar.ApartmentId, ar.RuleId });
@@ -234,7 +235,7 @@ public class AppDbContext : DbContext
         Expression<Func<Client, byte[]>> trigramSelector,
         Expression<Func<Client, string?>> exactSelector,
         string filterString,
-        Func<IQueryable<Client>, IQueryable<Client>>? configure = null) 
+        Func<IQueryable<Client>, IQueryable<Client>>? configure = null)
     {
         var client = await ClientsTrigramsFirstOrDefault(trigramSelector, exactSelector, filterString, configure);
         return client != null;
@@ -296,7 +297,8 @@ public class AppDbContext : DbContext
     private Expression<Func<Client, bool>> GetClientTigramExactExpression(
         Expression<Func<Client, byte[]>> trigramSelector,
         string filterString
-    ) {
+    )
+    {
         byte[] filter = _ts.GenerateBloomFilter(filterString);
         return GetClientTigramExactExpression(trigramSelector, filter);
     }
@@ -359,14 +361,15 @@ public class AppDbContext : DbContext
     private Expression<Func<Client, bool>> GetClientTrigramExpression(
         Expression<Func<Client, byte[]>> trigramSelector,
         string filterString
-    ) {
+    )
+    {
         var filter = _ts.GenerateBloomFilter(filterString);
         return GetClientTrigramExpression(trigramSelector, filter);
     }
 
     private Expression<Func<Client, bool>> GetClientTrigramExpression(
         Expression<Func<Client, byte[]>> trigramSelector,
-        byte[] filter) 
+        byte[] filter)
     {
         string trigramParameterName = GetPropertyName(trigramSelector);
 
@@ -388,10 +391,12 @@ public class AppDbContext : DbContext
         return Expression.Lambda<Func<Client, bool>>(resultExpression, parameter);
     }
 
-    private static string GetPropertyName<T, TProperty>(Expression<Func<T, TProperty>> selector) {
+    private static string GetPropertyName<T, TProperty>(Expression<Func<T, TProperty>> selector)
+    {
         var body = selector.Body;
 
-        if (body is UnaryExpression unaryExpression) {
+        if (body is UnaryExpression unaryExpression)
+        {
             body = unaryExpression.Operand;
         }
 

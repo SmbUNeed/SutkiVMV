@@ -1,16 +1,16 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Globalization;
+using System.Security.Claims;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
+using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.DTOs.Bookings;
+using SutkiVMVCS.DTOs.Payments;
 using SutkiVMVCS.Services.Shared;
 using SutkiVMVCS.Services.YooKassa;
-using System.Globalization;
-using System.Security.Claims;
-using System.Text.Json;
-using SutkiVMVCS.Domain.Enums;
-using SutkiVMVCS.Data.Models;
-using SutkiVMVCS.DTOs.Payments;
-using SutkiVMVCS.DTOs.Bookings;
 
 [ApiController]
 [Route("api/payments")]
@@ -29,17 +29,19 @@ public class PaymentsController : ControllerBase
 
     [HttpGet]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetAllPayments(CancellationToken ct) {
+    public async Task<IActionResult> GetAllPayments(CancellationToken ct)
+    {
         var payments = await _context.Payments.ToListAsync(ct);
         return Ok(payments);
     }
 
     [HttpPost("cash")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> CreateCashPayment(CreateAdminPaymentDto dto, CancellationToken ct) {
+    public async Task<IActionResult> CreateCashPayment(CreateAdminPaymentDto dto, CancellationToken ct)
+    {
         var booking = await _context.Bookings.Include(b => b.Payments).FirstAsync(b => b.Id == dto.BookingId);
         if (booking == null)
-            return NotFound(new { message = "Бронь не найдена"} );
+            return NotFound(new { message = "Бронь не найдена" });
 
         if (booking.RemainingAmount < dto.PaidAmount)
             return BadRequest(new { message = "Платеж должен быть меньше чем остаток для полной оплаты брони" });
@@ -63,7 +65,7 @@ public class PaymentsController : ControllerBase
     [HttpPatch("cash/{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateCashPayment(int id, CreateAdminPaymentDto dto, CancellationToken ct)
-    {   
+    {
         var booking = await _context.Bookings.Include(b => b.Payments).FirstAsync(b => b.Id == dto.BookingId);
         if (booking == null)
             return NotFound(new { message = "Бронь не найдена" });
@@ -84,23 +86,25 @@ public class PaymentsController : ControllerBase
 
     [HttpDelete("cash/{id:int}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteCashPayment(int id) {
+    public async Task<IActionResult> DeleteCashPayment(int id)
+    {
         var payment = await _context.Payments.FindAsync(id);
-        if (payment == null) 
+        if (payment == null)
             return NotFound(new { message = "Платеж не найден" });
-        
+
         if (payment.Type != PaymentType.Cash && payment.Status == PaymentStatus.Succeeded)
             return BadRequest(new { message = "Нельзя удалить подтвержденный платеж от ЮКасса" });
-        
+
         _context.Payments.Remove(payment);
         await _context.SaveChangesAsync();
-        
+
         return NoContent();
     }
 
     [HttpGet("booking/{id:int}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetPaymentsByBooking(int id, CancellationToken ct) {
+    public async Task<IActionResult> GetPaymentsByBooking(int id, CancellationToken ct)
+    {
         var payments = await _context.Payments.Where(p => p.BookingId == id).ToListAsync();
         return Ok(payments);
     }
@@ -123,16 +127,17 @@ public class PaymentsController : ControllerBase
 
         decimal remaining = booking.RemainingAmount;
         if (remaining == 0)
-            return BadRequest(new { message = "Бронь полностью оплачена"} );
+            return BadRequest(new { message = "Бронь полностью оплачена" });
 
         decimal amountToCharge = remaining;
         PaymentType paymentType;
 
-        if (booking.PaidAmount > 0) 
+        if (booking.PaidAmount > 0)
             paymentType = PaymentType.Balance;
-        else if (dto.PayInFull) 
+        else if (dto.PayInFull)
             paymentType = PaymentType.Full;
-        else {
+        else
+        {
             paymentType = PaymentType.Prepayment;
             amountToCharge = booking.PrepaymentAmount;
         }
@@ -188,7 +193,7 @@ public class PaymentsController : ControllerBase
             return NotFound(new { message = "Квартира не найдена или недоступна" });
 
         if (phoneNumber == null) return BadRequest(new { message = "Некорректный номер телефона" });
-            
+
         var start = dto.StartDate.ToUniversalTime();
         var end = dto.EndDate.ToUniversalTime();
 
@@ -210,7 +215,7 @@ public class PaymentsController : ControllerBase
         // ВАЖНО: сверяем только с UserId == null, чтобы случайно не привязать
         // бронь к чужому зарегистрированному аккаунту по совпавшему номеру.
         var client = await _context.ClientsTrigramsFirstOrDefault(c => c.PhoneNumberTrigram, c => c.PhoneNumber, phoneNumber);
-        
+
         if (client != null && client.InBlackList)
             return BadRequest(new { message = "Бронирование недоступно. Обратитесь в поддержку." });
 
@@ -226,7 +231,8 @@ public class PaymentsController : ControllerBase
             _context.Clients.Add(client);
             await _context.SaveChangesAsync(ct);
         }
-        else {
+        else
+        {
             client.FullName = dto.FullName;
         }
 
@@ -235,14 +241,17 @@ public class PaymentsController : ControllerBase
         decimal prepaymentAmount = PricingService.CalculatePrepayment(dto.StartDate, dto.Guests, apartment, rules, total, total);
         decimal amountToCharge;
 
-        if (dto.PayInFull) {
+        if (dto.PayInFull)
+        {
             amountToCharge = total;
         }
-        else {
+        else
+        {
             amountToCharge = prepaymentAmount;
         }
 
-        var booking = new Booking {
+        var booking = new Booking
+        {
             ApartmentId = dto.ApartmentId,
             ClientId = client.Id,
             Guests = dto.Guests,
@@ -442,7 +451,8 @@ public class PaymentsController : ControllerBase
     private async Task NotifyPaid(Booking booking, PaymentType type)
     {
         string pay;
-        switch(type) {
+        switch (type)
+        {
             case PaymentType.Prepayment:
                 pay = "Предоплата";
                 break;
@@ -461,7 +471,8 @@ public class PaymentsController : ControllerBase
         }
 
         using var scope = _scopeFactory.CreateScope();
-        try {
+        try
+        {
             var max = scope.ServiceProvider.GetRequiredService<IMaxService>();
             await max.SendBookingNotificationAsync(
                 $"💳 {pay}\n🏠 {booking.Apartment?.Title}\n" +
@@ -469,23 +480,28 @@ public class PaymentsController : ControllerBase
                 $"📅 {booking.StartDate:dd.MM.yyyy} — {booking.EndDate:dd.MM.yyyy}\n" +
                 $"💰 {booking.TotalPrice:N0} ₽",
                 booking.Id);
-        } catch (Exception ex) { Console.WriteLine($"[Payments] MAX error: {ex.Message}"); }
+        }
+        catch (Exception ex) { Console.WriteLine($"[Payments] MAX error: {ex.Message}"); }
 
-        try {
+        try
+        {
             var data = new Dictionary<string, string>(){
                 { "bookingId", booking.Id.ToString() }
             };
             var tokens = await _context.DeviceTokens.Select(t => t.Token).ToListAsync();
             var fcm = scope.ServiceProvider.GetRequiredService<FcmService>();
-            
-            foreach(var token in tokens) {
+
+            foreach (var token in tokens)
+            {
                 bool isSuccess = await fcm.SendAsync(token, $"{pay}", $"{booking.Apartment?.Title ?? ""}: ${booking.StartDate} - ${booking.EndDate}", data);
 
-                if (!isSuccess) {
+                if (!isSuccess)
+                {
                     await _context.DeviceTokens.Where(dt => dt.Token == token).ExecuteDeleteAsync();
                     await _context.SaveChangesAsync();
                 }
             }
-        } catch (Exception ex) { Console.WriteLine($"[Payments] Fcm error: {ex.Message}"); }
+        }
+        catch (Exception ex) { Console.WriteLine($"[Payments] Fcm error: {ex.Message}"); }
     }
 }

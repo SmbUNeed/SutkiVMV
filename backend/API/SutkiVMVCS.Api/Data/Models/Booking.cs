@@ -1,7 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using SutkiVMVCS.Data;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Domain.Enums;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SutkiVMVCS.Data.Models;
 

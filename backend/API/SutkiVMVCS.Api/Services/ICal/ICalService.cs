@@ -2,11 +2,11 @@
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
-using SutkiVMVCS.Data;
 using Microsoft.EntityFrameworkCore;
-using SutkiVMVCS.Services.Shared;
-using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.Services.Shared;
 
 namespace SutkiVMVCS.Services;
 
@@ -131,7 +131,8 @@ public class ICalService
 
             try { await _max.SendNotificationAsync(msg); } catch { }
 
-            foreach (var token in tokens) {
+            foreach (var token in tokens)
+            {
                 bool isSuccess = await _fcm.SendAsync(token, "Новая внешняя бронь", $"{aptName}: {info}");
 
                 if (!isSuccess)
@@ -148,7 +149,8 @@ public class ICalService
 
             try { await _max.SendNotificationAsync(msg); } catch { }
 
-            foreach (var token in tokens) {
+            foreach (var token in tokens)
+            {
                 bool isSuccess = await _fcm.SendAsync(token, "Изменение брони", $"{aptName}: {info}");
 
                 if (!isSuccess)

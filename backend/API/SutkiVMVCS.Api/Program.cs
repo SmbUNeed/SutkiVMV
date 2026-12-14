@@ -1,3 +1,6 @@
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.StaticFiles;
@@ -5,18 +8,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Resend;
-using SutkiVMVCS.Data;
-using SutkiVMVCS.Services;
 using SutkiVMVCS.Api.Services.Security;
-using SutkiVMVCS.Controllers;
+using SutkiVMVCS.Data;
+using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.Services;
 using SutkiVMVCS.Services.Security;
 using SutkiVMVCS.Services.Shared;
 using SutkiVMVCS.Services.YooKassa;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Text.Json.Serialization;
-using Telegram.Bot;
-using SutkiVMVCS.Data.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 

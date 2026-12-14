@@ -1,3 +1,7 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,10 +13,6 @@ using SutkiVMVCS.DTOs.Auth;
 using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.DTOs.Clients;
 using SutkiVMVCS.Services.Shared;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace SutkiVMVCS.Controllers;
 
@@ -20,7 +20,7 @@ namespace SutkiVMVCS.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly AppDbContext    _context;
+    private readonly AppDbContext _context;
     private readonly FcmService _fcm;
     private readonly IConfiguration _config;
     private readonly IEmailService _emailService;
@@ -30,9 +30,9 @@ public class AuthController : ControllerBase
     {
         _context = context;
         _fcm = fcm;
-        _config  = config;
+        _config = config;
         _maxBotService = maxService;
-	    _emailService = emailService;
+        _emailService = emailService;
     }
 
     // ──────────────────────────────────────────────────
@@ -175,12 +175,12 @@ public class AuthController : ControllerBase
             client.User.PasswordHash = HashPassword(dto.NewPassword);
         }
 
-        client.FullName    = dto.FullName.Trim();
+        client.FullName = dto.FullName.Trim();
 
         var normalizedPhone = PhoneHelper.Normalize(dto.PhoneNumber.Trim());
-        if (normalizedPhone == null 
-            || await _context.ClientsTrigramsAnyAsync(c => c.PhoneNumberTrigram, c => c.PhoneNumber, normalizedPhone)) 
-                return BadRequest("Некорректный номер телефона");
+        if (normalizedPhone == null
+            || await _context.ClientsTrigramsAnyAsync(c => c.PhoneNumberTrigram, c => c.PhoneNumber, normalizedPhone))
+            return BadRequest("Некорректный номер телефона");
 
         client.PhoneNumber = normalizedPhone;
 
@@ -214,19 +214,19 @@ public class AuthController : ControllerBase
 
         return Ok(bookings.Select(b => new BookingDetailDto
         {
-            Id             = b.Id,
-            ApartmentId    = b.ApartmentId,
+            Id = b.Id,
+            ApartmentId = b.ApartmentId,
             ApartmentTitle = b.Apartment.Title,
             ApartmentImage = b.Apartment.ApartmentGallery
                                .FirstOrDefault(g => g.IsMain)?.ImagePath
                           ?? b.Apartment.ApartmentGallery.FirstOrDefault()?.ImagePath,
-            StartDate   = b.StartDate,
-            EndDate     = b.EndDate,
-            TotalPrice  = b.TotalPrice,
+            StartDate = b.StartDate,
+            EndDate = b.EndDate,
+            TotalPrice = b.TotalPrice,
             PrepaymentAmount = b.PrepaymentAmount,
-            PaidAmount  = b.PaidAmount,
-            Status      = b.Status.ToString(),
-            CreatedAt   = b.CreatedAt
+            PaidAmount = b.PaidAmount,
+            Status = b.Status.ToString(),
+            CreatedAt = b.CreatedAt
         }));
     }
 
@@ -288,8 +288,9 @@ public class AuthController : ControllerBase
         foreach (var token in tokens)
         {
             bool isSuccess = await _fcm.SendAsync(token, "Новая бронь", $"{apartment.Title}: {dto.StartDate:dd.MM} — {dto.EndDate:dd.MM}", data);
-            
-            if (!isSuccess) {
+
+            if (!isSuccess)
+            {
                 await _context.DeviceTokens.Where(d => d.Token == token).ExecuteDeleteAsync();
                 await _context.SaveChangesAsync();
             }
@@ -361,7 +362,7 @@ public class AuthController : ControllerBase
         var client = await _context.ClientsTrigramsFirstOrDefault(c => c.EmailTrigram, c => c.Email, email, q => q.Include(cl => cl.User));
         if (client == null)
             return BadRequest(new { message = "Клиент не найден" });
-        
+
         var user = client.User;
         if (user == null)
             return BadRequest(new { message = "Данный e-mail не зарегистрирован" });
@@ -387,7 +388,7 @@ public class AuthController : ControllerBase
 
         var email = dto.Email.Trim().ToLowerInvariant();
 
-        var client = await _context.ClientsTrigramsFirstOrDefault(c => c.EmailTrigram, c => c.Email, email, 
+        var client = await _context.ClientsTrigramsFirstOrDefault(c => c.EmailTrigram, c => c.Email, email,
             q => q.Include(cl => cl.User));
         if (client == null)
             return BadRequest(new { message = "Клиент не найден" });
@@ -432,7 +433,7 @@ public class AuthController : ControllerBase
 
     private string GenerateToken(User user, string email)
     {
-        var key   = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var claims = new[]
         {
@@ -441,8 +442,8 @@ public class AuthController : ControllerBase
             new Claim(ClaimTypes.Role, user.Role)
         };
         var token = new JwtSecurityToken(
-            claims:            claims,
-            expires:           DateTime.UtcNow.AddDays(30),
+            claims: claims,
+            expires: DateTime.UtcNow.AddDays(30),
             signingCredentials: creds
         );
         return new JwtSecurityTokenHandler().WriteToken(token);
@@ -452,7 +453,7 @@ public class AuthController : ControllerBase
     private static string HashPassword(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(16);
-        var key  = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
+        var key = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
         return $"{Convert.ToBase64String(salt)}:{Convert.ToBase64String(key)}";
     }
 
@@ -462,8 +463,8 @@ public class AuthController : ControllerBase
         if (parts.Length != 2) return false;
         try
         {
-            var salt    = Convert.FromBase64String(parts[0]);
-            var stored  = Convert.FromBase64String(parts[1]);
+            var salt = Convert.FromBase64String(parts[0]);
+            var stored = Convert.FromBase64String(parts[1]);
             var attempt = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
             return CryptographicOperations.FixedTimeEquals(stored, attempt);
         }

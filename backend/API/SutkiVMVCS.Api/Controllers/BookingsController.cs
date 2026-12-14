@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
-using SutkiVMVCS.Services.Shared;
-using SutkiVMVCS.Services.YooKassa;
-using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.Data.Models;
+using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.DTOs.Payments;
+using SutkiVMVCS.Services.Shared;
+using SutkiVMVCS.Services.YooKassa;
 
 namespace SutkiVMVCS.Controllers;
 
@@ -206,16 +206,16 @@ public class BookingsController : ControllerBase
             .Include(b => b.Client)
             .Include(b => b.Payments)
             .Include(b => b.Apartment)
-                .ThenInclude(a => a.ApartmentGallery) 
+                .ThenInclude(a => a.ApartmentGallery)
             .Include(b => b.Apartment)
                 .ThenInclude(a => a.ApartmentAmenities)
-                    .ThenInclude(aa => aa.Amenity)    
+                    .ThenInclude(aa => aa.Amenity)
             .Include(b => b.Apartment)
                 .ThenInclude(a => a.Rules)
-                    .ThenInclude(r => r.Rule)         
+                    .ThenInclude(r => r.Rule)
             .Include(b => b.Apartment)
                 .ThenInclude(a => a.Nearby)
-                    .ThenInclude(n => n.NearbyPlace)  
+                    .ThenInclude(n => n.NearbyPlace)
             .FirstOrDefaultAsync(b => b.Id == id, ct);
 
         if (booking == null || booking.PublicToken != token)
@@ -266,7 +266,8 @@ public class BookingsController : ControllerBase
 
                 Nearby = apt.Nearby
                     .Where(n => n.NearbyPlace != null)
-                    .Select(n => new {
+                    .Select(n => new
+                    {
                         n.NearbyPlace.Id,
                         n.NearbyPlace.Name,
                         n.NearbyPlace.Icon,

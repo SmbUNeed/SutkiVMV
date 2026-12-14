@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SutkiVMVCS.Data;
 using SutkiVMVCS.Domain.Enums;
 
 namespace SutkiVMVCS.Data.Models;

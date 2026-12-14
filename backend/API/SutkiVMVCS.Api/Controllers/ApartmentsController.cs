@@ -411,7 +411,7 @@ public class ApartmentsController : ControllerBase
     // ═══════════════════════════════════════════════════════════════════
 
     [HttpGet("nearby-places")]
-    [Authorize (Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<IEnumerable<NearbyPlaceDto>>> GetAllNearbyPlaces()
     {
         var nearby = await _context.NearbyPlaces.AsNoTracking().ToListAsync();
@@ -419,7 +419,7 @@ public class ApartmentsController : ControllerBase
     }
 
     [HttpPost("nearby-places")]
-    [Authorize (Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<NearbyPlaceDto>> CreateNearbyPlace([FromBody] CreateNearbyDto dto, CancellationToken ct)
     {
         var place = new NearbyPlace { Icon = dto.Icon, Name = dto.Name };
@@ -486,14 +486,15 @@ public class ApartmentsController : ControllerBase
                      .Select(ar => new RuleDto { Id = ar.Rule.Id, Icon = ar.Rule.Icon, Text = ar.Rule.Text })
                      .ToList(),
         Nearby = a.Nearby
-                     .Select(an => new NearbyPlaceDto {
+                     .Select(an => new NearbyPlaceDto
+                     {
                          Id = an.NearbyPlace.Id,
                          Icon = an.NearbyPlace.Icon,
                          Name = an.NearbyPlace.Name,
                          Distance = an.Distance,
                          WikiPlaceId = an.NearbyPlace.WikiPlaceId
                      }).ToList()
-                     };
+    };
 
     internal static ApartmentDetailDto ToDetailDto(Apartment a, List<BusyPeriodDto> busyPeriods) => new()
     {
@@ -531,5 +532,5 @@ public class ApartmentsController : ControllerBase
                              Distance = an.Distance,
                              WikiPlaceId = an.NearbyPlace.WikiPlaceId
                          }).ToList()
-                    };
+    };
 }

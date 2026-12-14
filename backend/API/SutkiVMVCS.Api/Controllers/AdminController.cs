@@ -1,15 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json.Linq;
-using SkiaSharp;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.DTOs.PriceRules;
-using SutkiVMVCS.Services.Security;
 using SutkiVMVCS.Services.Shared;
-using System.Text;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace SutkiVMVCS.Controllers
 {
@@ -22,17 +17,19 @@ namespace SutkiVMVCS.Controllers
         private readonly string _appUploadPath;
         private readonly FcmService _fcm;
 
-        public AdminController(AppDbContext ctx, UploadSettings uploadSettings, FcmService fcm) {
+        public AdminController(AppDbContext ctx, UploadSettings uploadSettings, FcmService fcm)
+        {
             _ctx = ctx;
             _appUploadPath = uploadSettings.AppUploadPath;
             _fcm = fcm;
         }
 
         [HttpGet("app/latest")]
-        public async Task<IActionResult> GetLatestAppVersion() {
+        public async Task<IActionResult> GetLatestAppVersion()
+        {
             var latest = await _ctx.AppReleases.OrderByDescending(r => r.VersionCode).FirstOrDefaultAsync();
 
-            if (latest == null) return NotFound(new {message = "Релизы не найдены"});
+            if (latest == null) return NotFound(new { message = "Релизы не найдены" });
 
             string downloadUrl = $"https://sutkivmv.ru/api/admin/app/download/{latest.VersionCode}";
 
@@ -46,12 +43,14 @@ namespace SutkiVMVCS.Controllers
         }
 
         [HttpGet("app/download/{versionCode:int}")]
-        public async Task<IActionResult> DownloadApk(int versionCode) {
+        public async Task<IActionResult> DownloadApk(int versionCode)
+        {
             var release = await _ctx.AppReleases.FirstOrDefaultAsync(r => r.VersionCode == versionCode);
             if (release == null) return NotFound(new { message = $"Релизов versionCode={versionCode} не найдено" });
 
             var filePath = Path.Combine(_appUploadPath, release.FileName);
-            if (!System.IO.File.Exists(filePath)) {
+            if (!System.IO.File.Exists(filePath))
+            {
                 return NotFound(new { message = "Файл не найден на сервере" });
             }
 
@@ -60,14 +59,16 @@ namespace SutkiVMVCS.Controllers
         }
 
         [HttpPost("app/upload")]
-        public async Task<IActionResult> UploadApk([FromForm] int versionCode, [FromForm] string versionName, [FromForm] string releaseNotes, IFormFile file) {
+        public async Task<IActionResult> UploadApk([FromForm] int versionCode, [FromForm] string versionName, [FromForm] string releaseNotes, IFormFile file)
+        {
             if (file == null || !file.FileName.EndsWith(".apk", StringComparison.OrdinalIgnoreCase))
                 return BadRequest("Требуется файл .apk");
 
             var uniqueFileName = $"app-{versionCode}-{Guid.NewGuid():N}.apk";
             var filePath = Path.Combine(_appUploadPath, uniqueFileName);
 
-            using (var stream = new FileStream(filePath, FileMode.Create)) {
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
                 await file.CopyToAsync(stream);
             }
 
@@ -98,14 +99,16 @@ namespace SutkiVMVCS.Controllers
         }
 
         [HttpGet("price-rules")]
-        public async Task<ActionResult<List<PriceRule>>> GetPriceRules(CancellationToken ct){
+        public async Task<ActionResult<List<PriceRule>>> GetPriceRules(CancellationToken ct)
+        {
             return await _ctx.PriceRules.ToListAsync(ct);
         }
 
         [HttpPost("price-rules")]
-        public async Task<ActionResult> CreatePriceRule(CreatePriceRuleDto dto, CancellationToken ct) {
+        public async Task<ActionResult> CreatePriceRule(CreatePriceRuleDto dto, CancellationToken ct)
+        {
             if (await _ctx.PriceRules.AnyAsync(pr => pr.StartDate == dto.StartDate)) return Conflict("В правилах уже есть выбранная дата");
-            
+
             var priceRule = new PriceRule()
             {
                 ApartmentId = dto.ApartmentId,
@@ -155,7 +158,8 @@ namespace SutkiVMVCS.Controllers
         }
 
         [HttpGet("external-bookings")]
-        public async Task<ActionResult<List<ExternalBooking>>> GetExternalBookings() {
+        public async Task<ActionResult<List<ExternalBooking>>> GetExternalBookings()
+        {
             var bookings = await _ctx.ExternalBookings
                 .Include(b => b.Apartment)
                 .Select(b => new
@@ -175,8 +179,9 @@ namespace SutkiVMVCS.Controllers
         }
 
         [HttpPut("external-bookings{id:int}/client")]
-        [Authorize (Roles = "Admin")]
-        public async Task<ActionResult> PinClientToExternalBooking(int id, int? clientId) {
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult> PinClientToExternalBooking(int id, int? clientId)
+        {
             var booking = await _ctx.ExternalBookings.FindAsync(id);
             if (booking == null) return NotFound();
             booking.ClientId = clientId;
