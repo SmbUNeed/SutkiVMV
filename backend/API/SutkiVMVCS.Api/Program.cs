@@ -160,6 +160,8 @@ builder.Services.AddScoped<JwtTokenService>();
 
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<ApartmentService>();
+
 builder.Services.AddScoped<NotificationDispatchService>();
 
 // ═══════════════════════════════════════════════════════════════════════
