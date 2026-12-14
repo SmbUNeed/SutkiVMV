@@ -155,11 +155,18 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<MaxBotWorker>());
 builder.Services.AddHostedService<ICalSyncService>();
 builder.Services.AddHostedService<CleanupStaleBookingsService>();
 
+builder.Services.AddScoped<PasswordHasher>();
+builder.Services.AddScoped<JwtTokenService>();
+
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<NotificationDispatchService>();
+
 // ═══════════════════════════════════════════════════════════════════════
 //  HELPERS
 // ═══════════════════════════════════════════════════════════════════════
 
-builder.Services.AddScoped<BookingService>();
+
 var hmacSecretKey = Convert.FromBase64String(builder.Configuration["Security:HmacSecretKey"] ?? "");
 builder.Services.AddSingleton(ts => new TrigramService(hmacSecretKey));
 

@@ -19,7 +19,7 @@ public class ClientsController : ControllerBase
     [HttpPut("{id:int}/reset-password")]
     public async Task<IActionResult> ResetPassword(int id)
     {
-        if (_context.Users.Find(id) is { } user)
+        if (await _context.Users.FindAsync(id) is { } user)
         {
 
         }

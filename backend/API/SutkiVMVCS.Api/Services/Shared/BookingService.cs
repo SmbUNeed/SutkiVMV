@@ -2,15 +2,19 @@
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.DTOs.Bookings;
+using SutkiVMVCS.Mappers;
 
 namespace SutkiVMVCS.Services.Shared
 {
     public class BookingService
     {
         private readonly AppDbContext _context;
-        public BookingService(AppDbContext context)
+        private readonly NotificationDispatchService _notifications;
+        public BookingService(AppDbContext context, NotificationDispatchService notifications)
         {
             _context = context;
+            _notifications = notifications;
         }
 
         public async Task<(Booking? Booking, string? Error)> CreateAsync(
@@ -113,6 +117,63 @@ namespace SutkiVMVCS.Services.Shared
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync(ct);
             return (booking, null);
+        }
+
+        public async Task<List<BookingDetailDto>> GetMyBookingsAsync(int userId, CancellationToken ct)
+        {
+            var client = await _context.Clients
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.UserId == userId, ct);
+
+            if (client == null)
+                return [];
+
+            var bookings = await _context.Bookings
+                .Where(b => b.ClientId == client.Id)
+                .Include(b => b.Apartment)
+                    .ThenInclude(a => a.ApartmentGallery)
+                .Include(b => b.Payments)
+                .OrderByDescending(b => b.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync(ct);
+
+            return bookings.Select(b => b.ToBookingDetailDto()).ToList();
+        }
+
+        public async Task<ServiceResult<Booking>> CreateUserBookingAsync(int userId, UserCreateBookingDto dto, CancellationToken ct)
+        {
+            if (dto.StartDate >= dto.EndDate)
+                return ServiceResult<Booking>.Fail("Дата заезда должна быть раньше даты выезда", 400);
+
+            var client = await _context.Clients.FirstOrDefaultAsync(c => c.UserId == userId, ct);
+            if (client == null || client.InBlackList)
+                return ServiceResult<Booking>.Fail("Профиль клиента не найден. Обратитесь в поддержку.", 400);
+
+            if ((dto.EndDate - dto.StartDate).Days > 10)
+                return ServiceResult<Booking>.Fail("Бесплатное бронирование доступно на срок не более 10 суток. Пожалуйста, выберите оплату.", 400);
+
+            bool hasRecentPendingBooking = await _context.Bookings.AnyAsync(b =>
+                b.ClientId == client.Id &&
+                b.Status == BookingStatus.Pending &&
+                (DateTime.UtcNow - b.CreatedAt).TotalHours <= 24,
+                ct);
+
+            if (hasRecentPendingBooking)
+                return ServiceResult<Booking>.Fail("Вы уже создавали заявку на бесплатное бронирование в последние 24 часа. Попробуйте позже или выберите оплату.", 400);
+
+            var apartment = await _context.Apartments.FindAsync([dto.ApartmentId], ct);
+            if (apartment == null || !apartment.IsActive || apartment.IsDeleted)
+                return ServiceResult<Booking>.Fail("Квартира не найдена или недоступна", 404);
+
+            var (booking, error) = await CreateAsync(
+                apartment, client.Id, dto.Guests, dto.StartDate, dto.EndDate, BookingSource.SiteUser, ct);
+
+            if (booking == null)
+                return ServiceResult<Booking>.Fail(error ?? "Ошибка бронирования", 409);
+
+            await _notifications.NotifyNewBookingAsync(apartment, client.PhoneNumber, dto.StartDate, dto.EndDate, booking.Id, ct);
+
+            return ServiceResult<Booking>.Ok(booking);
         }
     }
 }
