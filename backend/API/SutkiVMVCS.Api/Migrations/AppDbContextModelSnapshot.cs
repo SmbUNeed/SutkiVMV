@@ -592,16 +592,11 @@ namespace SutkiVMVCS.Migrations
                     b.Property<int>("Rating")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("ApartmentId");
 
                     b.HasIndex("ClientId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Reviews");
                 });
@@ -888,10 +883,6 @@ namespace SutkiVMVCS.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SutkiVMVCS.Data.Models.User", null)
-                        .WithMany("Reviews")
-                        .HasForeignKey("UserId");
-
                     b.Navigation("Apartment");
 
                     b.Navigation("Client");
@@ -942,11 +933,6 @@ namespace SutkiVMVCS.Migrations
             modelBuilder.Entity("SutkiVMVCS.Data.Models.Rule", b =>
                 {
                     b.Navigation("Apartments");
-                });
-
-            modelBuilder.Entity("SutkiVMVCS.Data.Models.User", b =>
-                {
-                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }
