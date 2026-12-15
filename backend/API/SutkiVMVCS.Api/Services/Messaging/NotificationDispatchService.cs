@@ -25,8 +25,7 @@ public class NotificationDispatchService
         DateTime startDate,
         DateTime endDate,
         int bookingId,
-        CancellationToken ct
-    )
+        CancellationToken ct)
     {
         try
         {
@@ -121,6 +120,17 @@ public class NotificationDispatchService
     public async Task NotifyNewAppVersion(string versionName, CancellationToken ct = default)
     {
         await SendFcmToAllAsync("Доступна новая версия приложения!", versionName, data: null, ct);
+    }
+
+    public async Task NotifyNewReviewAsync(Review review, CancellationToken ct = default)
+    {
+        var data = new Dictionary<string, string>
+        {
+            ["reviewId"] = review.Id.ToString()
+        };
+
+        await SendFcmToAllAsync("Новый отзыв", $"{review.Client.AdminTag ?? review.Client.FullName} " +
+            $"оставил(а) свой отзыв на {review.Apartment.AdminTag ?? review.Apartment.Title}!", data, ct);
     }
 
     private async Task SendFcmToAllAsync(

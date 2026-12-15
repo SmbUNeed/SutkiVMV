@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection;
 
-namespace SutkiVMVCS.Api.Services.Security;
+namespace SutkiVMVCS.Services.Security;
 
 public class FieldEncryptor
 {

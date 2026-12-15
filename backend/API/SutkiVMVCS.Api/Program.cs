@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Resend;
-using SutkiVMVCS.Api.Services.Security;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Services.Jobs;
@@ -169,6 +168,7 @@ builder.Services.AddScoped<ICalService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<PhotoService>();
 builder.Services.AddScoped<WikiPlaceService>();
+builder.Services.AddScoped<ReviewService>();
 
 builder.Services.AddScoped<NotificationDispatchService>();
 

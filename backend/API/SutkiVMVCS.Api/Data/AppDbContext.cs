@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
-using SutkiVMVCS.Api.Services.Security;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Services.Security;
 
@@ -23,6 +22,7 @@ public class AppDbContext : DbContext
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Amenity> Amenities => Set<Amenity>();
+    public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<User> Users => Set<User>();
     public DbSet<ApartmentAmenity> ApartmentAmenities => Set<ApartmentAmenity>();

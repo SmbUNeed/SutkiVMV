@@ -154,39 +154,6 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("ApartmentNearby");
                 });
 
-            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentReview", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ApartmentId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Comment")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("Date")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Rating")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ApartmentId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("ApartmentReview");
-                });
-
             modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentRule", b =>
                 {
                     b.Property<int>("ApartmentId")
@@ -595,6 +562,50 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("PriceRules");
                 });
 
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApartmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsAnonymous")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApartmentId");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reviews");
+                });
+
             modelBuilder.Entity("SutkiVMVCS.Data.Models.Rule", b =>
                 {
                     b.Property<int>("Id")
@@ -766,25 +777,6 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("NearbyPlace");
                 });
 
-            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentReview", b =>
-                {
-                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
-                        .WithMany("Reviews")
-                        .HasForeignKey("ApartmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SutkiVMVCS.Data.Models.User", "User")
-                        .WithMany("Reviews")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Apartment");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentRule", b =>
                 {
                     b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
@@ -880,6 +872,29 @@ namespace SutkiVMVCS.Migrations
                         .IsRequired();
 
                     b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Review", b =>
+                {
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ApartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SutkiVMVCS.Data.Models.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SutkiVMVCS.Data.Models.User", null)
+                        .WithMany("Reviews")
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("Apartment");
+
+                    b.Navigation("Client");
                 });
 
             modelBuilder.Entity("SutkiVMVCS.Data.Models.WikiPlace", b =>

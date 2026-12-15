@@ -23,7 +23,7 @@ public class Apartment
     public ICollection<ApartmentGallery> ApartmentGallery { get; set; } = [];
     public ICollection<ApartmentRule> Rules { get; set; } = [];
     public ICollection<ApartmentNearbyPlace> Nearby { get; set; } = [];
-    public ICollection<ApartmentReview> Reviews { get; set; } = [];
+    public ICollection<Review> Reviews { get; set; } = [];
 
     [NotMapped]
     public ApartmentGallery? MainImage => ApartmentGallery?.FirstOrDefault(g => g.IsMain);
