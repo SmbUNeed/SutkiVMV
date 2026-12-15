@@ -61,6 +61,9 @@ namespace SutkiVMVCS.Services.Shared
             if (client == null)
                 return ServiceResult<object>.Fail("Пользователь не найден", 404);
 
+            if (dto.Rating > 5 || dto.Rating < 1)
+                return ServiceResult<object>.Fail("Отзыв должен иметь оценку от 1 до 5", 400);
+
             var apartment = await _context.Apartments
                 .FirstOrDefaultAsync(a => a.Id == dto.ApartmentId && !a.IsDeleted, ct);
             if (apartment == null)
