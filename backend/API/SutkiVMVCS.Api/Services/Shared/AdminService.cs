@@ -1,7 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.DTOs.PriceRules;
+using SutkiVMVCS.Services.Messaging;
 
 namespace SutkiVMVCS.Services.Shared;
 
@@ -9,13 +10,15 @@ public class AdminService
 {
     private readonly AppDbContext _ctx;
     private readonly string _appUploadPath;
+    private readonly NotificationDispatchService _notifications;
     private readonly FcmService _fcm;
 
-    public AdminService(AppDbContext ctx, UploadSettings uploadSettings, FcmService fcm)
+    public AdminService(AppDbContext ctx, UploadSettings uploadSettings, FcmService fcm, NotificationDispatchService notifications)
     {
         _ctx = ctx;
         _appUploadPath = uploadSettings.AppUploadPath;
         _fcm = fcm;
+        _notifications = notifications;
     }
 
     // ── Релизы приложения ────────────────────────────────────────────────
@@ -99,6 +102,8 @@ public class AdminService
                 await _ctx.DeviceTokens.Where(d => d.Token == token).ExecuteDeleteAsync(ct);
             }
         }
+
+        await _notifications.NotifyNewAppVersion(versionName, ct);
 
         return ServiceResult<string>.Ok("Приложение успешно загружено");
     }

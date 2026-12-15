@@ -118,6 +118,11 @@ public class NotificationDispatchService
         await SendFcmToAllAsync(title, $"{apartmentTitle}: {info}", data: null, ct);
     }
 
+    public async Task NotifyNewAppVersion(string versionName, CancellationToken ct = default)
+    {
+        await SendFcmToAllAsync("Доступна новая версия приложения!", versionName, data: null, ct);
+    }
+
     private async Task SendFcmToAllAsync(
         string title,
         string body,
