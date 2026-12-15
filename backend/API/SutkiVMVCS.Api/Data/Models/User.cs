@@ -19,6 +19,4 @@ public class User
     public bool IsBanned { get; set; } = false;
     public string? PasswordResetToken { get; set; }
     public DateTime? PasswordResetExpiry { get; set; }
-
-    public ICollection<Review> Reviews { get; set; } = [];
 }
