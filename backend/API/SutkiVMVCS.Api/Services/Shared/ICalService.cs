@@ -1,4 +1,4 @@
-﻿using Ical.Net;
+using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
@@ -7,6 +7,7 @@ using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.DTOs.Bookings;
+using SutkiVMVCS.Services.Messaging;
 
 namespace SutkiVMVCS.Services.Shared;
 

@@ -1,9 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
+using SutkiVMVCS.Services.Shared;
 
-namespace SutkiVMVCS.Services.Shared;
+namespace SutkiVMVCS.Services.Messaging;
 
 public class NotificationDispatchService
 {

@@ -1,13 +1,15 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.DTOs.Auth;
 using SutkiVMVCS.DTOs.Clients;
 using SutkiVMVCS.Mappers;
-using SutkiVMVCS.Services.Security;
+using SutkiVMVCS.Services.Helpers;
+using SutkiVMVCS.Services.Messaging;
+using SutkiVMVCS.Services.Shared;
 
-namespace SutkiVMVCS.Services.Shared
+namespace SutkiVMVCS.Services.Security
 {
     public class AuthService
     {

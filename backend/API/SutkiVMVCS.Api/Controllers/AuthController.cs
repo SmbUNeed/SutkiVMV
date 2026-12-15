@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SutkiVMVCS.DTOs.Auth;
 using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.DTOs.Clients;
+using SutkiVMVCS.Services.Security;
 using SutkiVMVCS.Services.Shared;
 
 namespace SutkiVMVCS.Controllers;

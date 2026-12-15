@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.DTOs.Bookings;

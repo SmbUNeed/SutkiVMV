@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
@@ -6,6 +6,8 @@ using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
 using SutkiVMVCS.DTOs.Bookings;
 using SutkiVMVCS.DTOs.Payments;
+using SutkiVMVCS.Services.Helpers;
+using SutkiVMVCS.Services.Messaging;
 using SutkiVMVCS.Services.YooKassa;
 
 namespace SutkiVMVCS.Services.Shared;

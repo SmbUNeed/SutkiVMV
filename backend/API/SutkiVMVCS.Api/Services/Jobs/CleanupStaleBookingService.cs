@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Domain.Enums;
 
-namespace SutkiVMVCS.Services.Shared;
+namespace SutkiVMVCS.Services.Jobs;
 
 public class CleanupStaleBookingsService : BackgroundService
 {

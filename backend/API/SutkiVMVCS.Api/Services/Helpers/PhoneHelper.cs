@@ -1,4 +1,4 @@
-﻿namespace SutkiVMVCS.Services.Shared
+namespace SutkiVMVCS.Services.Helpers
 {
     public static class PhoneHelper
     {

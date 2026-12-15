@@ -1,6 +1,6 @@
 using Resend;
 
-namespace SutkiVMVCS.Services.Shared;
+namespace SutkiVMVCS.Services.Messaging;
 
 public interface IEmailService
 {
