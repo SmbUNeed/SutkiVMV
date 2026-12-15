@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -10,17 +10,11 @@ namespace SutkiVMVCS.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Reviews_Users_UserId",
-                table: "Reviews");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Reviews_UserId",
-                table: "Reviews");
-
-            migrationBuilder.DropColumn(
-                name: "UserId",
-                table: "Reviews");
+            migrationBuilder.Sql("""
+                ALTER TABLE "Reviews" DROP CONSTRAINT IF EXISTS "FK_Reviews_Users_UserId";
+                DROP INDEX IF EXISTS "IX_Reviews_UserId";
+                ALTER TABLE "Reviews" DROP COLUMN IF EXISTS "UserId";
+                """);
         }
 
         /// <inheritdoc />
