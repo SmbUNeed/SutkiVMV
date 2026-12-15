@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
 using SutkiVMVCS.Data.Models;
 using SutkiVMVCS.Domain.Enums;
@@ -151,12 +151,9 @@ public class WikiPlaceService
         if (file == null || file.Length == 0)
             return ServiceResult<object>.Fail("Файл не передан", 400);
 
-        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var ext = Path.GetExtension(file.FileName ?? string.Empty).ToLowerInvariant();
         if (!AllowedExtensions.Contains(ext))
             return ServiceResult<object>.Fail("Недопустимый формат файла", 400);
-
-        if (!string.IsNullOrEmpty(place.PhotoPath))
-            FileStorageHelper.TryDeleteByUrlPrefix(oldPath, _uploadRoot, "/wiki_places/");
 
         var dir = Path.Combine(_uploadRoot, id.ToString());
         Directory.CreateDirectory(dir);
@@ -164,8 +161,16 @@ public class WikiPlaceService
         await using var stream = file.OpenReadStream();
         var fileName = await ImageHelper.SaveAsWebp(stream, dir);
 
-        place.PhotoPath = $"/wiki_places/{id}/{fileName}";
+        var oldPhotoPath = place.PhotoPath;
+        var newPhotoPath = $"/wiki_places/{id}/{fileName}";
+
+        place.PhotoPath = newPhotoPath;
         await _context.SaveChangesAsync(ct);
+
+        if (!string.IsNullOrEmpty(oldPhotoPath) && !string.Equals(oldPhotoPath, newPhotoPath, StringComparison.OrdinalIgnoreCase))
+        {
+            FileStorageHelper.TryDeleteByUrlPrefix(oldPhotoPath, _uploadRoot, "/wiki_places/");
+        }
 
         return ServiceResult<object>.Ok(new { photoPath = place.PhotoPath });
     }

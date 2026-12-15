@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SutkiVMVCS.Data;
+using SutkiVMVCS.Services.Shared;
 
 namespace SutkiVMVCS.Services;
 

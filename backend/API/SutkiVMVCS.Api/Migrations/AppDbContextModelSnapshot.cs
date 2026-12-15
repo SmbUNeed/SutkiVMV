@@ -22,7 +22,7 @@ namespace SutkiVMVCS.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("SutkiVMV.Models.Amenity", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Amenity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -43,7 +43,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("Amenities");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Apartment", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Apartment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -95,7 +95,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("Apartments");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentAmenity", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentAmenity", b =>
                 {
                     b.Property<int>("ApartmentId")
                         .HasColumnType("integer");
@@ -110,7 +110,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("ApartmentAmenities");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentGallery", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentGallery", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -135,7 +135,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("ApartmentGallery");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentNearbyPlace", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentNearbyPlace", b =>
                 {
                     b.Property<int>("ApartmentId")
                         .HasColumnType("integer");
@@ -154,7 +154,40 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("ApartmentNearby");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentRule", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApartmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApartmentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ApartmentReview");
+                });
+
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentRule", b =>
                 {
                     b.Property<int>("ApartmentId")
                         .HasColumnType("integer");
@@ -169,7 +202,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("ApartmentRules");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.AppRelease", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.AppRelease", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -200,7 +233,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("AppReleases");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Booking", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Booking", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -277,7 +310,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Client", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Client", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -328,7 +361,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("Clients");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.DeviceToken", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.DeviceToken", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -351,7 +384,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("DeviceTokens");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ExternalBooking", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ExternalBooking", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -391,7 +424,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("ExternalBookings");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ExternalCalendar", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ExternalCalendar", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -420,7 +453,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("ExternalCalendars");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.NearbyPlace", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.NearbyPlace", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -446,7 +479,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("NearbyPlaces");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Payment", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Payment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -491,7 +524,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("Payments");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.PendingRegistration", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.PendingRegistration", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -527,7 +560,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("PendingRegistrations");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.PriceRule", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.PriceRule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -562,7 +595,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("PriceRules");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Rule", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Rule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -583,7 +616,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("Rules");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.SiteSettings", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.SiteSettings", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -609,7 +642,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("SiteSettings");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.User", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -651,7 +684,7 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.WikiPlace", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.WikiPlace", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -684,15 +717,15 @@ namespace SutkiVMVCS.Migrations
                     b.ToTable("WikiPlaces");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentAmenity", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentAmenity", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Amenity", "Amenity")
+                    b.HasOne("SutkiVMVCS.Data.Models.Amenity", "Amenity")
                         .WithMany()
                         .HasForeignKey("AmenityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SutkiVMV.Models.Apartment", "Apartment")
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
                         .WithMany("ApartmentAmenities")
                         .HasForeignKey("ApartmentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -703,9 +736,9 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("Apartment");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentGallery", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentGallery", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Apartment", "Apartment")
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
                         .WithMany("ApartmentGallery")
                         .HasForeignKey("ApartmentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -714,15 +747,15 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("Apartment");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentNearbyPlace", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentNearbyPlace", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Apartment", "Apartment")
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
                         .WithMany("Nearby")
                         .HasForeignKey("ApartmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SutkiVMV.Models.NearbyPlace", "NearbyPlace")
+                    b.HasOne("SutkiVMVCS.Data.Models.NearbyPlace", "NearbyPlace")
                         .WithMany("Apartments")
                         .HasForeignKey("NearbyPlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -733,15 +766,34 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("NearbyPlace");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ApartmentRule", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentReview", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Apartment", "Apartment")
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ApartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SutkiVMVCS.Data.Models.User", "User")
+                        .WithMany("Reviews")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Apartment");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ApartmentRule", b =>
+                {
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
                         .WithMany("Rules")
                         .HasForeignKey("ApartmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SutkiVMV.Models.Rule", "Rule")
+                    b.HasOne("SutkiVMVCS.Data.Models.Rule", "Rule")
                         .WithMany("Apartments")
                         .HasForeignKey("RuleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -752,15 +804,15 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("Rule");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Booking", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Booking", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Apartment", "Apartment")
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
                         .WithMany("Bookings")
                         .HasForeignKey("ApartmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SutkiVMV.Models.Client", "Client")
+                    b.HasOne("SutkiVMVCS.Data.Models.Client", "Client")
                         .WithMany("Bookings")
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -771,25 +823,25 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("Client");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Client", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Client", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.User", "User")
+                    b.HasOne("SutkiVMVCS.Data.Models.User", "User")
                         .WithOne()
-                        .HasForeignKey("SutkiVMV.Models.Client", "UserId")
+                        .HasForeignKey("SutkiVMVCS.Data.Models.Client", "UserId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ExternalBooking", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ExternalBooking", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Apartment", "Apartment")
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
                         .WithMany("ExternalBookings")
                         .HasForeignKey("ApartmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SutkiVMV.Models.Client", "Client")
+                    b.HasOne("SutkiVMVCS.Data.Models.Client", "Client")
                         .WithMany()
                         .HasForeignKey("ClientId");
 
@@ -798,9 +850,9 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("Client");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.ExternalCalendar", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.ExternalCalendar", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Apartment", "Apartment")
+                    b.HasOne("SutkiVMVCS.Data.Models.Apartment", "Apartment")
                         .WithMany()
                         .HasForeignKey("ApartmentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -809,9 +861,9 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("Apartment");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.NearbyPlace", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.NearbyPlace", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.WikiPlace", "WikiPlace")
+                    b.HasOne("SutkiVMVCS.Data.Models.WikiPlace", "WikiPlace")
                         .WithMany()
                         .HasForeignKey("WikiPlaceId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -819,9 +871,9 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("WikiPlace");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Payment", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Payment", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.Booking", "Booking")
+                    b.HasOne("SutkiVMVCS.Data.Models.Booking", "Booking")
                         .WithMany("Payments")
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -830,9 +882,9 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("Booking");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.WikiPlace", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.WikiPlace", b =>
                 {
-                    b.HasOne("SutkiVMV.Models.NearbyPlace", "NearbyPlace")
+                    b.HasOne("SutkiVMVCS.Data.Models.NearbyPlace", "NearbyPlace")
                         .WithMany()
                         .HasForeignKey("NearbyPlaceId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -840,7 +892,7 @@ namespace SutkiVMVCS.Migrations
                     b.Navigation("NearbyPlace");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Apartment", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Apartment", b =>
                 {
                     b.Navigation("ApartmentAmenities");
 
@@ -852,27 +904,34 @@ namespace SutkiVMVCS.Migrations
 
                     b.Navigation("Nearby");
 
+                    b.Navigation("Reviews");
+
                     b.Navigation("Rules");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Booking", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Booking", b =>
                 {
                     b.Navigation("Payments");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Client", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Client", b =>
                 {
                     b.Navigation("Bookings");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.NearbyPlace", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.NearbyPlace", b =>
                 {
                     b.Navigation("Apartments");
                 });
 
-            modelBuilder.Entity("SutkiVMV.Models.Rule", b =>
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.Rule", b =>
                 {
                     b.Navigation("Apartments");
+                });
+
+            modelBuilder.Entity("SutkiVMVCS.Data.Models.User", b =>
+                {
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

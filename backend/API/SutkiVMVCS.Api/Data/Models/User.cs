@@ -1,4 +1,4 @@
-﻿namespace SutkiVMVCS.Data.Models;
+namespace SutkiVMVCS.Data.Models;
 
 /// <summary>
 /// Учётная запись для входа.
@@ -19,4 +19,6 @@ public class User
     public bool IsBanned { get; set; } = false;
     public string? PasswordResetToken { get; set; }
     public DateTime? PasswordResetExpiry { get; set; }
+
+    public ICollection<ApartmentReview> Reviews { get; set; } = [];
 }

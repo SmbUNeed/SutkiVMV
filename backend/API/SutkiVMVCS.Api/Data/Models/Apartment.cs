@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SutkiVMVCS.Data.Models;
 
@@ -21,8 +21,9 @@ public class Apartment
     public ICollection<ExternalBooking> ExternalBookings { get; set; } = [];
     public ICollection<ApartmentAmenity> ApartmentAmenities { get; set; } = [];
     public ICollection<ApartmentGallery> ApartmentGallery { get; set; } = [];
-    public ICollection<ApartmentRule> Rules { get; set; } = new List<ApartmentRule>();
-    public ICollection<ApartmentNearbyPlace> Nearby { get; set; } = new List<ApartmentNearbyPlace>();
+    public ICollection<ApartmentRule> Rules { get; set; } = [];
+    public ICollection<ApartmentNearbyPlace> Nearby { get; set; } = [];
+    public ICollection<ApartmentReview> Reviews { get; set; } = [];
 
     [NotMapped]
     public ApartmentGallery? MainImage => ApartmentGallery?.FirstOrDefault(g => g.IsMain);
