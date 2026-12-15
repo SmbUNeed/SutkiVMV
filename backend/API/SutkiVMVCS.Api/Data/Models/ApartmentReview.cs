@@ -1,4 +1,4 @@
-﻿namespace SutkiVMVCS.Data.Models;
+namespace SutkiVMVCS.Data.Models;
 
 public class ApartmentReview
 {
